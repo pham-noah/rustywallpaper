@@ -29,6 +29,8 @@ use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, AtomicU8, Ordering};
 
 /// Ticks (100 ns) at which the last hot swap completed, for the first transition frame log.
 static SWAP_DONE_TICKS: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+/// Readers we had to leave owned by Media Foundation after a flush timeout.
+static QUARANTINED_READERS: AtomicU64 = AtomicU64::new(0);
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use windows::core::{implement, Interface, HRESULT};
@@ -402,6 +404,29 @@ impl Reader {
         self.callback = None;
         self.closed = true;
     }
+
+    /// Leave a reader with a read or flush in flight owned by Media Foundation.
+    /// Dropping the COM references here would pull the source reader out from
+    /// under an async read (and, on the thread pool's timer, fail-fast the
+    /// process); one leaked reader is cheaper than that.
+    fn quarantine(&mut self) {
+        if self.closed {
+            return;
+        }
+        if let Some(callback) = self.callback.take() {
+            callback.close();
+        }
+        if let Some(reader) = self.reader.take() {
+            std::mem::forget(reader);
+        }
+        if let Some(callback) = self.callback_interface.take() {
+            std::mem::forget(callback);
+        }
+        self.pending = false;
+        self.flushing = false;
+        self.closed = true;
+        QUARANTINED_READERS.fetch_add(1, Ordering::Relaxed);
+    }
 }
 
 impl Drop for Reader {
@@ -412,17 +437,30 @@ impl Drop for Reader {
         if let Some(callback) = &self.callback {
             callback.close();
         }
+        let mut safe = !self.pending && !self.flushing;
         if let (Some(reader), true) = (&self.reader, self.pending) {
-            let flushed = self.flushing
-                || unsafe { reader.Flush(MF_SOURCE_READER_ALL_STREAMS.0 as u32) }.is_ok();
-            if flushed {
+            let requested = if self.flushing {
+                true
+            } else {
                 if let Some(callback) = &self.callback {
-                    let _ = unsafe { WaitForSingleObject(callback.flushed.get(), 1500) };
+                    callback.flushed.reset();
+                }
+                unsafe { reader.Flush(MF_SOURCE_READER_ALL_STREAMS.0 as u32) }.is_ok()
+            };
+            if requested {
+                if let Some(callback) = &self.callback {
+                    safe = unsafe { WaitForSingleObject(callback.flushed.get(), 1500) }
+                        == WAIT_OBJECT_0;
                 }
             }
         }
-        self.reader = None;
-        self.callback_interface = None;
+        if safe {
+            self.reader = None;
+            self.callback_interface = None;
+            self.callback = None;
+        } else {
+            self.quarantine();
+        }
     }
 }
 
@@ -1061,11 +1099,9 @@ impl VideoSession {
         };
         self.shared.stop.store(true, Ordering::Relaxed);
         self.shared.changed.set();
-        let signaled =
-            unsafe { WaitForSingleObject(self.shared.owner_done.get(), 5000) } == WAIT_OBJECT_0;
-        if signaled || owner.is_finished() {
-            let _ = owner.join();
-        }
+        // Wait for the owner to finish its teardown (and MFShutdown) before the
+        // caller can clear the host windows the owner still uses.
+        let _ = owner.join();
     }
 
     pub fn set_fit(&self, output: Option<OutputIdentity>, fit: &str) {
@@ -4347,24 +4383,31 @@ impl MediaOwner {
             return;
         }
         if now_ticks() >= self.domains[index].retirement_end {
-            let domain = &mut self.domains[index];
-            if !domain.quarantined {
-                domain.quarantined = true;
-                if std::env::var_os("RW_DEBUG").is_some() {
-                    eprintln!(
-                        "swap_t: domain {index} QUARANTINED pending={} flushing={} closed={}",
-                        domain.producer.source.pending,
-                        domain.producer.source.flushing,
-                        domain.producer.source.closed
-                    );
+            let mut quarantined_reader = false;
+            {
+                let domain = &mut self.domains[index];
+                if !domain.quarantined {
+                    domain.quarantined = true;
+                    if std::env::var_os("RW_DEBUG").is_some() {
+                        eprintln!(
+                            "swap_t: domain {index} QUARANTINED pending={} flushing={} closed={}",
+                            domain.producer.source.pending,
+                            domain.producer.source.flushing,
+                            domain.producer.source.closed
+                        );
+                    }
+                }
+                // The flush past its deadline means an outstanding async read is
+                // wedged behind a detached consumer. Leave the reader with Media
+                // Foundation instead of releasing it while that operation owns it.
+                if domain.producer.source.flushing && !domain.producer.source.closed {
+                    domain.producer.source.quarantine();
+                    quarantined_reader = true;
                 }
             }
-            // The flush past its deadline means an outstanding async read is
-            // wedged behind a detached consumer. Force the close: begin_close
-            // already closed the callback (late callbacks early-return), so
-            // dropping the reader now is safe and lets retire_progress finish.
-            if domain.producer.source.flushing && !domain.producer.source.closed {
-                domain.producer.source.finish_close();
+            if quarantined_reader {
+                eprintln!("swap_t: domain {index} reader quarantined after flush timeout");
+                self.update_info();
             }
         }
     }
@@ -5048,6 +5091,7 @@ impl MediaOwner {
                     .collect::<BTreeSet<_>>()
                     .len() as f64,
             )
+            .set("quarantined_readers", QUARANTINED_READERS.load(Ordering::Relaxed) as f64)
             .set("producer_reads", reads as f64)
             .set("producer_decoded", decoded as f64)
             .set("retained_distinct_frames", surfaces as f64)
