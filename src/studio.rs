@@ -7289,7 +7289,8 @@ fn main() {
     let theme_arg = flag_value(&args, "--theme");
     let lang_arg = flag_value(&args, "--lang");
     gpui_kit::application()
-        .with_assets(gpui_kit::assets::AllAssets)
+        // The icons of the controls only: the studio draws its own from the Windows icon font.
+        .with_assets(gpui_kit::assets::Assets)
         .run(move |cx| {
             gpui_kit::init(cx);
             // Inal Sans registers lazily when the setting (or the font
