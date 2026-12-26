@@ -13,6 +13,7 @@ mod app_icon;
 mod brand;
 mod diagnostics;
 mod engine;
+mod ffmpeg;
 #[allow(dead_code)]
 mod fit;
 mod glass;
@@ -282,7 +283,7 @@ pub(crate) struct Studio {
     /// Last viewport width seen by render_selector; move_cursor needs
     /// the same column count the grid is drawing with.
     selector_cols_est: f32,
-    /// Page scroll panes (Preferences / Playlists editor + rotation /
+    /// Page scroll panes (Preferences / Playlists editor /
     /// Performance stats + engine actions) — same contract, one handle each.
     pub(crate) preferences_scroll: ScrollHandle,
     pub(crate) playlists_scroll: ScrollHandle,
@@ -337,31 +338,19 @@ pub(crate) struct Studio {
     pub(crate) day_path_state: Entity<InputState>,
     pub(crate) night_path_state: Entity<InputState>,
     _auto_path_subs: Vec<Subscription>,
-    /// Desktop page (Taskbar/Start Menu/Radial): the engine's own settings
+    /// Desktop page (Taskbar/Start Menu): the engine's own settings
     /// structs, loaded from the engine's JSON files on first open; every
     /// control edits these in memory and sends the whole document.
     pub(crate) taskbar_cfg: Option<litewall_core::taskbar::TaskbarSettings>,
     pub(crate) start_menu_cfg: Option<litewall_core::start_menu::StartMenuSettings>,
-    pub(crate) radial_cfg: Option<litewall_core::radial::RadialSettings>,
     /// Live Stats (HUD) tab config, same load/send shape as the others.
     pub(crate) hud_cfg: Option<litewall_core::taskbar_hud::TaskbarHudSettings>,
     /// Desktop page sliders: taskbar opacity (0..100) + corner radius (0..24),
-    /// start-menu opacity (0..100) + corner radius (0..28), radial dwell /
-    /// radius dip / glass opacity. Rebuilt value-wise on load.
+    /// start-menu opacity (0..100) + corner radius (0..28). Rebuilt value-wise on load.
     pub(crate) tb_opacity_slider: Entity<SliderState>,
     pub(crate) tb_radius_slider: Entity<SliderState>,
     pub(crate) sm_opacity_slider: Entity<SliderState>,
     pub(crate) sm_radius_slider: Entity<SliderState>,
-    pub(crate) radial_dwell_slider: Entity<SliderState>,
-    pub(crate) radial_radius_slider: Entity<SliderState>,
-    pub(crate) radial_glass_slider: Entity<SliderState>,
-    /// Desktop page: radial items editor fields (label/target/args for the
-    /// selected item) + the selected item index.
-    pub(crate) radial_label_state: Entity<InputState>,
-    pub(crate) radial_target_state: Entity<InputState>,
-    pub(crate) radial_args_state: Entity<InputState>,
-    pub(crate) radial_sel: Option<usize>,
-    _radial_field_subs: Vec<Subscription>,
     /// Widgets page: the engine's WidgetsSettings for the layout being
     /// edited (edited in memory, sent whole when that layout is live).
     pub(crate) widgets_cfg: Option<litewall_core::widgets::WidgetsSettings>,
@@ -468,6 +457,12 @@ pub(crate) struct Studio {
     /// Per-wallpaper props loaded: the speed/visual sliders need a Window
     /// to be re-pointed, so the render pass drains this flag.
     pub(crate) props_slider_sync: bool,
+    /// Preferences > Lighter copies: ffmpeg was installed for the app (or found on PATH).
+    pub(crate) ffmpeg_ready: bool,
+    /// An ffmpeg install is running on the background executor.
+    pub(crate) ffmpeg_installing: bool,
+    /// Why the last ffmpeg install failed; cleared on the next try.
+    pub(crate) ffmpeg_error: Option<String>,
     pub(crate) update_checking: bool,
     /// Last update check result (None = not checked this session).
     pub(crate) update_result: Option<crate::updater::UpdateCheck>,
@@ -861,10 +856,6 @@ impl Studio {
             load_tool_json("taskbar.json", litewall_core::taskbar::TaskbarSettings::parse);
         let start_menu_cfg: litewall_core::start_menu::StartMenuSettings =
             load_tool_json("start-menu.json", litewall_core::start_menu::StartMenuSettings::parse);
-        let radial_cfg: litewall_core::radial::RadialSettings = load_tool_json(
-            "radial-wheel.json",
-            litewall_core::radial::RadialSettings::parse,
-        );
         let widget_profiles = load_widget_profiles();
         let widgets_cfg = widget_profiles.general.clone();
         let hud_cfg: litewall_core::taskbar_hud::TaskbarHudSettings =
@@ -897,48 +888,6 @@ impl Studio {
                 .step(1.0)
                 .default_value(SliderValue::Single(start_menu_cfg.corner_radius as f32))
         });
-        let radial_dwell_slider = cx.new(|_| {
-            SliderState::new()
-                .min(80.0)
-                .max(600.0)
-                .step(10.0)
-                .default_value(SliderValue::Single(radial_cfg.dwell_ms as f32))
-        });
-        let radial_radius_slider = cx.new(|_| {
-            SliderState::new()
-                .min(105.0)
-                .max(190.0)
-                .step(1.0)
-                .default_value(SliderValue::Single(radial_cfg.radius_dip as f32))
-        });
-        let radial_glass_slider = cx.new(|_| {
-            SliderState::new()
-                .min(55.0)
-                .max(100.0)
-                .step(1.0)
-                .default_value(SliderValue::Single(radial_cfg.glass_opacity as f32))
-        });
-        let radial_label_state = cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::t("Label")));
-        let radial_target_state = cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::t("Target")));
-        let radial_args_state = cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::t("Args (optional)")));
-        let first_item = radial_cfg.items.first().cloned();
-        if let Some(it) = &first_item {
-            radial_label_state.update(cx, |st, cx| st.set_value(&it.label, window, cx));
-            radial_target_state.update(cx, |st, cx| st.set_value(&it.target, window, cx));
-            radial_args_state.update(cx, |st, cx| st.set_value(&it.args, window, cx));
-        }
-        let mut radial_field_subs: Vec<Subscription> = Vec::new();
-        for state_ent in [
-            &radial_label_state,
-            &radial_target_state,
-            &radial_args_state,
-        ] {
-            radial_field_subs.push(cx.subscribe(state_ent, |this, input, ev: &InputEvent, cx| {
-                if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
-                    this.commit_state(&input, cx);
-                }
-            }));
-        }
         let widget_scale_slider = cx.new(|_| {
             SliderState::new()
                 .min(70.0)
@@ -1010,7 +959,6 @@ impl Studio {
                 }
             },
         );
-        let radial_has_items = !radial_cfg.items.is_empty();
         let widget_param_sub = cx.subscribe(
             &widget_param_state,
             |this, input, ev: &InputEvent, cx| {
@@ -1306,15 +1254,6 @@ impl Studio {
         tool_slider!(sm_radius_slider, "start-menu-config", |this: &mut Self, _: &mut Context<Self>, v: f32| {
             if let Some(c) = this.start_menu_cfg.as_mut() { c.corner_radius = v.round().clamp(0.0, 28.0) as u16; }
         });
-        tool_slider!(radial_dwell_slider, "radial-config", |this: &mut Self, _: &mut Context<Self>, v: f32| {
-            if let Some(c) = this.radial_cfg.as_mut() { c.dwell_ms = v.round().clamp(80.0, 600.0) as u16; }
-        });
-        tool_slider!(radial_radius_slider, "radial-config", |this: &mut Self, _: &mut Context<Self>, v: f32| {
-            if let Some(c) = this.radial_cfg.as_mut() { c.radius_dip = v.round().clamp(105.0, 190.0) as u16; }
-        });
-        tool_slider!(radial_glass_slider, "radial-config", |this: &mut Self, _: &mut Context<Self>, v: f32| {
-            if let Some(c) = this.radial_cfg.as_mut() { c.glass_opacity = v.round().clamp(55.0, 100.0) as u8; }
-        });
         // Widgets sliders edit the selected instance; Release sends widgets-config.
         macro_rules! widget_slider {
             ($st:expr, $apply:expr) => {{
@@ -1448,20 +1387,11 @@ impl Studio {
             _auto_path_subs: auto_path_subs,
             taskbar_cfg: Some(taskbar_cfg),
             start_menu_cfg: Some(start_menu_cfg),
-            radial_cfg: Some(radial_cfg),
             hud_cfg: Some(hud_cfg),
             tb_opacity_slider,
             tb_radius_slider,
             sm_opacity_slider,
             sm_radius_slider,
-            radial_dwell_slider,
-            radial_radius_slider,
-            radial_glass_slider,
-            radial_label_state,
-            radial_target_state,
-            radial_args_state,
-            radial_sel: radial_has_items.then_some(0),
-            _radial_field_subs: radial_field_subs,
             widgets_cfg: Some(widgets_cfg),
             widget_profiles,
             widget_edit: WidgetLayoutKey::General,
@@ -1501,6 +1431,9 @@ impl Studio {
             wp_props_seen: None,
             props_slider_sync: false,
             window_bounds_gen: 0,
+            ffmpeg_ready: crate::ffmpeg::available(),
+            ffmpeg_installing: false,
+            ffmpeg_error: None,
             update_checking: false,
             update_result: None,
             palette_open: false,
@@ -1595,10 +1528,6 @@ impl Studio {
                 .and_then(|c| serde_json::from_str(&c.json().dump()).ok()),
             "start-menu-config" => self
                 .start_menu_cfg
-                .as_ref()
-                .and_then(|c| serde_json::from_str(&c.json().dump()).ok()),
-            "radial-config" => self
-                .radial_cfg
                 .as_ref()
                 .and_then(|c| serde_json::from_str(&c.json().dump()).ok()),
             // Real sends go through send_widgets_config (which knows
@@ -1803,9 +1732,6 @@ impl Studio {
             self.selector_hotkey_state.clone(),
             self.day_path_state.clone(),
             self.night_path_state.clone(),
-            self.radial_label_state.clone(),
-            self.radial_target_state.clone(),
-            self.radial_args_state.clone(),
             self.widget_x_state.clone(),
             self.widget_y_state.clone(),
             self.widget_accent_state.clone(),
@@ -1929,53 +1855,6 @@ impl Studio {
                 let _ = win.update(cx, |_, window, cx| {
                     input.update(cx, |st, cx| st.set_value("", window, cx));
                 });
-            }
-            return;
-        }
-        if id == self.radial_label_state.entity_id()
-            || id == self.radial_target_state.entity_id()
-            || id == self.radial_args_state.entity_id()
-        {
-            let kind: usize = if id == self.radial_label_state.entity_id() {
-                0
-            } else if id == self.radial_target_state.entity_id() {
-                1
-            } else {
-                2
-            };
-            if let (Some(sel), Some(cfg)) = (self.radial_sel, self.radial_cfg.clone()) {
-                let cur_val = cfg.items.get(sel).map(|it| match kind {
-                    0 => it.label.clone(),
-                    1 => it.target.clone(),
-                    _ => it.args.clone(),
-                });
-                if cur_val.as_deref() == Some(typed.as_str()) {
-                    return;
-                }
-                let mut next = cfg;
-                if let Some(item) = next.items.get_mut(sel) {
-                    match kind {
-                        0 => item.label = typed,
-                        1 => item.target = typed,
-                        _ => item.args = typed,
-                    }
-                }
-                self.radial_cfg = Some(next.clone());
-                let payload = serde_json::from_str::<serde_json::Value>(&next.json().dump()).ok();
-                if let Some(p) = payload {
-                    cx.spawn(async move |this, cx| {
-                        let _ = cx
-                            .background_executor()
-                            .spawn(async move { engine::send_config("radial-config", Some(&p)) })
-                            .await;
-                        let _ = this.update(cx, |this, cx| {
-                            this.playing = engine::status();
-                            cx.notify();
-                        });
-                    })
-                    .detach();
-                }
-                cx.notify();
             }
             return;
         }
@@ -2399,15 +2278,11 @@ impl Studio {
         if let Some(c) = self.start_menu_cfg.as_mut() {
             c.enabled = s.show_start_menu;
         }
-        if let Some(c) = self.radial_cfg.as_mut() {
-            c.enabled = s.show_radial;
-        }
         if let Some(c) = self.hud_cfg.as_mut() {
             c.enabled = s.show_hud;
         }
         self.send_tool_config("taskbar-config", cx);
         self.send_tool_config("start-menu-config", cx);
-        self.send_tool_config("radial-config", cx);
         self.send_tool_config("taskbar-hud-config", cx);
         // Widgets go through send_widgets_config (which syncs the profile
         // and only sends when the edited layout is live). The master flag

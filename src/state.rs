@@ -377,7 +377,7 @@ pub fn light_copy_is_playable(dst: &Path) -> bool {
     if !dst.is_file() {
         return false;
     }
-    let mut cmd = std::process::Command::new("ffprobe");
+    let mut cmd = std::process::Command::new(crate::ffmpeg::tool("ffprobe"));
     hide_console(&mut cmd);
     let out = cmd
         .args([
@@ -559,7 +559,7 @@ pub fn encode_light_tmp(
     // pixels; force square pixels so a light copy always plays.
     filters.push("setsar=1".into());
     let vf = filters.join(",");
-    let mut cmd = std::process::Command::new("ffmpeg");
+    let mut cmd = std::process::Command::new(crate::ffmpeg::tool("ffmpeg"));
     cmd.args([
         "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-i",
     ])
@@ -826,7 +826,7 @@ fn probe_media(path: &Path) -> MediaProbe {
         width: None,
         height: None,
     };
-    let mut cmd = std::process::Command::new("ffprobe");
+    let mut cmd = std::process::Command::new(crate::ffmpeg::tool("ffprobe"));
     cmd.args([
         "-v",
         "error",
@@ -1502,8 +1502,6 @@ pub struct Settings {
     #[serde(default = "yes")]
     pub show_start_menu: bool,
     #[serde(default = "yes")]
-    pub show_radial: bool,
-    #[serde(default = "yes")]
     pub show_hud: bool,
     /// Explorer's desktop icon/file layer (the SysListView32 under
     /// SHELLDLL_DefView). Off hides every desktop icon and file;
@@ -1753,7 +1751,6 @@ impl Default for Settings {
             show_widgets: true,
             show_start_menu: true,
             show_desktop_icons: true,
-            show_radial: true,
             show_hud: true,
             monitor_assignments: Default::default(),
             monitor_fits: Default::default(),
@@ -2319,7 +2316,7 @@ mod settings_tests {
     #[test]
     fn new_switches_default_on_except_startup() {
         let s = Settings::default();
-        assert!(s.show_taskbar && s.show_widgets && s.show_start_menu && s.show_radial && s.show_hud && s.show_desktop_icons);
+        assert!(s.show_taskbar && s.show_widgets && s.show_start_menu && s.show_hud && s.show_desktop_icons);
         assert!(!s.start_with_windows);
     }
 
