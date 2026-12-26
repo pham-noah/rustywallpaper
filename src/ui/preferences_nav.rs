@@ -49,11 +49,11 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 0,
         icon: '\u{E71A}',
         name: "Theme",
-        blurb: "Accent colour, UI font and text size.",
+        blurb: "",
         cards: &[
-            Card { key: "accent", title: "Accent colour", desc: "Brand mark, selection and Apply follow instantly." },
-            Card { key: "font", title: "UI font", desc: "Default is Segoe UI Variable Text. Inal Sans loads only when chosen." },
-            Card { key: "textsize", title: "Text size", desc: "Scales every label in the studio." },
+            Card { key: "accent", title: "Accent colour", desc: "" },
+            Card { key: "font", title: "UI font", desc: "" },
+            Card { key: "textsize", title: "Text size", desc: "" },
         ],
     },
     Page {
@@ -61,10 +61,10 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 0,
         icon: '\u{E9A1}',
         name: "Motion",
-        blurb: "Animations and transitions between wallpapers.",
+        blurb: "",
         cards: &[
-            Card { key: "animations", title: "Animations", desc: "System follows Windows' Animation effects." },
-            Card { key: "transition", title: "Transition", desc: "Fade or a circle reveal between wallpapers. Reveal length is below." },
+            Card { key: "animations", title: "Animations", desc: "" },
+            Card { key: "transition", title: "Transition", desc: "" },
         ],
     },
     Page {
@@ -72,18 +72,18 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 1,
         icon: '\u{E9E9}',
         name: "Frame rate, size and memory",
-        blurb: "Sets frame rate, render size, waiting frames and picture in one click.",
+        blurb: "",
         cards: &[
-            Card { key: "preset", title: "Quality preset", desc: "Sets frame rate, render size, waiting frames and picture in one click." },
-            Card { key: "fps", title: "Frame rate", desc: "Limits the frame rate. Uncapped follows the video." },
-            Card { key: "render-size", title: "Render size", desc: "Renders smaller than the screen to save GPU and RAM. 100% is full size." },
-            Card { key: "battery-fps", title: "Frame rate on battery", desc: "Drops the frame rate when the laptop is unplugged or saving power." },
-            Card { key: "governor", title: "Quality governor", desc: "Auto lowers size and frame rate only when the GPU is loaded. Quality keeps full size. Eco favours battery." },
-            Card { key: "waiting-frames", title: "Waiting frames (RAM)", desc: "Decoded frames kept ready to show. More is smoother and costs more RAM; 1 can judder." },
-            Card { key: "preload", title: "Preload the next wallpaper", desc: "Prepares the next wallpaper while idle, so switching is instant. Off saves RAM." },
-            Card { key: "return-memory", title: "Return memory when paused", desc: "Hands memory back as soon as the wallpaper pauses. Off resumes faster." },
-            Card { key: "main-display", title: "Only the main display animates", desc: "Other displays get no video at all, which saves their memory. The decoder is shared either way; this skips the extra copies." },
-            Card { key: "live-cost", title: "Live cost", desc: "Numbers, charts and what the engine costs right now." },
+            Card { key: "preset", title: "Quality preset", desc: "" },
+            Card { key: "fps", title: "Frame rate", desc: "" },
+            Card { key: "render-size", title: "Render size", desc: "" },
+            Card { key: "battery-fps", title: "Frame rate on battery", desc: "" },
+            Card { key: "governor", title: "Quality governor", desc: "" },
+            Card { key: "waiting-frames", title: "Waiting frames (RAM)", desc: "" },
+            Card { key: "preload", title: "Preload the next wallpaper", desc: "" },
+            Card { key: "return-memory", title: "Return memory when paused", desc: "" },
+            Card { key: "main-display", title: "Only the main display animates", desc: "" },
+            Card { key: "live-cost", title: "Live cost", desc: "" },
         ],
     },
     Page {
@@ -91,9 +91,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 1,
         icon: '\u{E8A7}',
         name: "Lighter copies",
-        blurb: "Smaller copies of videos for smoother playback.",
+        blurb: "",
         cards: &[
-            Card { key: "lighten", title: "Lighter copies", desc: "Smaller copies of videos for smoother playback." },
+            Card { key: "lighten", title: "Lighter copies", desc: "" },
         ],
     },
     Page {
@@ -101,9 +101,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 1,
         icon: '\u{E767}',
         name: "Wallpaper audio",
-        blurb: "Mutes the wallpaper's own sound, quiets it under other audio, or mutes it in fullscreen. Volume follows the slider.",
+        blurb: "",
         cards: &[
-            Card { key: "audio", title: "Wallpaper audio", desc: "Mutes the wallpaper's own sound, quiets it under other audio, or mutes it in fullscreen. Volume follows the slider." },
+            Card { key: "audio", title: "Wallpaper audio", desc: "" },
         ],
     },
     Page {
@@ -111,13 +111,13 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 2,
         icon: '\u{E7F0}',
         name: "Show on desktop",
-        blurb: "Overlays drawn on the desktop.",
+        blurb: "",
         cards: &[
-            Card { key: "taskbar", title: "Taskbar styling", desc: "The engine's taskbar look over the desktop taskbar." },
-            Card { key: "widgets", title: "Desktop widgets", desc: "Clock, weather and stat widgets on the desktop." },
-            Card { key: "start-menu", title: "Start Menu styling", desc: "The engine's Start Menu look." },
-            Card { key: "hud", title: "Taskbar HUD stats", desc: "Live stats in the taskbar." },
-            Card { key: "icons", title: "Desktop icons & files", desc: "Off hides every icon and file on the desktop." },
+            Card { key: "taskbar", title: "Taskbar styling", desc: "" },
+            Card { key: "widgets", title: "Desktop widgets", desc: "" },
+            Card { key: "start-menu", title: "Start Menu styling", desc: "" },
+            Card { key: "hud", title: "Taskbar HUD stats", desc: "" },
+            Card { key: "icons", title: "Desktop icons & files", desc: "" },
         ],
     },
     Page {
@@ -125,9 +125,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 2,
         icon: '\u{E8E4}',
         name: "Profiles & sources",
-        blurb: "Where wallpapers come from.",
+        blurb: "",
         cards: &[
-            Card { key: "we-library", title: "Wallpaper Engine library", desc: "Wallpapers from your installed Wallpaper Engine library and extra folders." },
+            Card { key: "we-library", title: "Wallpaper Engine library", desc: "" },
         ],
     },
     Page {
@@ -135,9 +135,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 3,
         icon: '\u{E76E}',
         name: "Hotkeys",
-        blurb: "Keys that control playback from anywhere.",
+        blurb: "",
         cards: &[
-            Card { key: "hotkeys", title: "Hotkeys", desc: "Keys that control playback from anywhere." },
+            Card { key: "hotkeys", title: "Hotkeys", desc: "" },
         ],
     },
     Page {
@@ -145,9 +145,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 3,
         icon: '\u{E7E8}',
         name: "Day / night auto-switch",
-        blurb: "Swaps the wallpaper at your day and night hours, or follows the Windows theme. Pick a library video for each slot, or leave it on the shared wallpaper.",
+        blurb: "",
         cards: &[
-            Card { key: "daynight", title: "Day / night auto-switch", desc: "Swaps the wallpaper at your day and night hours, or follows the Windows theme. Pick a library video for each slot, or leave it on the shared wallpaper." },
+            Card { key: "daynight", title: "Day / night auto-switch", desc: "" },
         ],
     },
     Page {
@@ -155,13 +155,13 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 3,
         icon: '\u{E7C4}',
         name: "Pause",
-        blurb: "Apps that pause the wallpaper, and when the engine pauses itself.",
+        blurb: "",
         cards: &[
-            Card { key: "pause-apps", title: "Pause while running", desc: "Apps that keep the wallpaper paused while they are in front. Type a process name, then press Enter or Add." },
-            Card { key: "pause-fullscreen", title: "Pause when a fullscreen app is open", desc: "The wallpaper pauses while a game or video player is fullscreen." },
-            Card { key: "pause-covered", title: "Pause when covered by windows", desc: "A window hides the wallpaper anyway, so stop decoding it." },
-            Card { key: "pause-focus", title: "Pause when this monitor loses focus", desc: "Pauses the wallpaper on monitors you are not using." },
-            Card { key: "power-mode", title: "On battery / power saving", desc: "What the engine does on battery or power saving." },
+            Card { key: "pause-apps", title: "Pause while running", desc: "" },
+            Card { key: "pause-fullscreen", title: "Pause when a fullscreen app is open", desc: "" },
+            Card { key: "pause-covered", title: "Pause when covered by windows", desc: "" },
+            Card { key: "pause-focus", title: "Pause when this monitor loses focus", desc: "" },
+            Card { key: "power-mode", title: "On battery / power saving", desc: "" },
         ],
     },
     Page {
@@ -169,9 +169,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 4,
         icon: '\u{E895}',
         name: "Startup",
-        blurb: "Start the wallpaper with Windows.",
+        blurb: "",
         cards: &[
-            Card { key: "startup", title: "Start with Windows", desc: "Start the wallpaper with Windows." },
+            Card { key: "startup", title: "Start with Windows", desc: "" },
         ],
     },
     Page {
@@ -179,9 +179,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 4,
         icon: '\u{E8EE}',
         name: "Updates",
-        blurb: "Check for a newer release.",
+        blurb: "",
         cards: &[
-            Card { key: "updates", title: "Updates", desc: "Check for a newer release." },
+            Card { key: "updates", title: "Updates", desc: "" },
         ],
     },
     Page {
@@ -189,11 +189,11 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 4,
         icon: '\u{E71D}',
         name: "Diagnostics",
-        blurb: "Log files, bug report and factory reset.",
+        blurb: "",
         cards: &[
-            Card { key: "logs", title: "Log files", desc: "studio.log keeps warnings and errors and rotates at 1 MB, crash.log keeps crashes with a backtrace, and glass.log keeps HyperGlass attach and poll lines. They stay in the RustyWallpaper folder on this PC." },
-            Card { key: "report", title: "Report a problem", desc: "Opens the GitHub issue form with your RustyWallpaper version and Windows details filled in. You see and can change every field before posting; log files are not attached for you." },
-            Card { key: "reset", title: "Reset defaults", desc: "Every preference back to factory." },
+            Card { key: "logs", title: "Log files", desc: "" },
+            Card { key: "report", title: "Report a problem", desc: "" },
+            Card { key: "reset", title: "Reset defaults", desc: "" },
         ],
     },
     Page {
@@ -201,9 +201,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 4,
         icon: '\u{E8FC}',
         name: "Backup",
-        blurb: "Save or load a setup file.",
+        blurb: "",
         cards: &[
-            Card { key: "setup", title: "Export or import a setup", desc: "Save or load a setup file." },
+            Card { key: "setup", title: "Export or import a setup", desc: "" },
         ],
     },
     Page {
@@ -211,9 +211,9 @@ pub(crate) const PAGES: [Page; 15] = [
         cat: 5,
         icon: '\u{E8F4}',
         name: "Links",
-        blurb: "GitHub, Discord and where to get wallpapers.",
+        blurb: "",
         cards: &[
-            Card { key: "links", title: "Links", desc: "GitHub, Discord and where to get wallpapers." },
+            Card { key: "links", title: "Links", desc: "" },
         ],
     },
 ];

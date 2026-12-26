@@ -13,6 +13,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
+use crate::glyph;
 use crate::palette::Palette;
 use crate::state::{library_kind, load_playlists, poster_for, poster_path, save_settings};
 use crate::Studio;
@@ -147,9 +148,12 @@ impl Studio {
                 .justify_center()
                 .child(
                     div()
-                        .text_sm()
-                        .text_color(p.text_secondary)
-                        .child(crate::i18n::t("No monitors yet. Apply a wallpaper, then reopen Displays.")),
+                        .id("disp-empty-monitors")
+                        .child(glyph('\u{E7F4}', 22., p.text_secondary))
+                        .tooltip(crate::ui::tip::tip(
+                            &p,
+                            crate::i18n::t("No monitors yet. Apply a wallpaper, then reopen Displays."),
+                        )),
                 )
                 .into_any_element()
         } else {
@@ -527,9 +531,26 @@ impl Studio {
         // the map (the monitor lights and takes it on drop).
         let drag_strip: AnyElement = if self.videos.is_empty() {
             div()
-                .text_xs()
-                .text_color(p.text_secondary)
-                .child(crate::i18n::t("Add a wallpaper on Installed first; it shows up here to drag onto a display."))
+                .id("disp-add-from-installed")
+                .flex()
+                .items_center()
+                .justify_center()
+                .w(px(104.))
+                .h(px(60.))
+                .rounded(px(5.))
+                .border_1()
+                .border_color(p.divider)
+                .bg(p.tile_bg)
+                .cursor_pointer()
+                .hover(|st| st.border_color(p.accent))
+                .child(glyph('\u{E710}', 16., p.text_secondary))
+                .tooltip(crate::ui::tip::tip(
+                    &p,
+                    crate::i18n::t("Add a wallpaper on Installed first; it shows up here to drag onto a display."),
+                ))
+                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.goto_page(crate::layout::PAGE_WALLPAPER, cx);
+                }))
                 .into_any_element()
         } else {
             let tiles: Vec<AnyElement> = self
@@ -669,12 +690,6 @@ impl Studio {
                                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                                 .text_color(p.text)
                                                 .child(crate::i18n::t("Displays")),
-                                        )
-                                        .child(
-                                            div()
-                                                .text_sm()
-                                                .text_color(p.text_secondary)
-                                                .child(crate::i18n::t("Pick the layout, then set each display's wallpaper below.")),
                                         ),
                                 )
                                 .child(
@@ -682,7 +697,7 @@ impl Studio {
                                         &p,
                                         Some('\u{E7F4}'),
                                         crate::i18n::t("Layout mode"),
-                                        "Per Display gives each monitor its own wallpaper. Clone puts the same one everywhere. Span spreads one across all displays.",
+                                        "",
                                         mode_row,
                                     ),
                                 )
@@ -691,7 +706,7 @@ impl Studio {
                                         &p,
                                         Some('\u{E8B9}'),
                                         "Wallpapers",
-                                        crate::i18n::t("Drag one onto a display below, or click one to pick it."),
+                                        "",
                                         drag_strip,
                                     ),
                                 )
@@ -708,34 +723,31 @@ impl Studio {
                                         .w_full()
                                         .gap_1()
                                         .child(div().w_full().flex().justify_center().child(canvas))
-                                        .child(
-                                            div()
-                                                .w_full()
-                                                .flex()
-                                                .justify_center()
-                                                .text_xs()
-                                                .text_color(p.text_secondary)
-                                                .child(crate::i18n::t("Drag a wallpaper from above onto a display; or set it on the card below.")),
-                                        )
                                         .when(detected_only && !monitors.is_empty(), |d| {
                                             d.child(
-                                                v_flex()
+                                                h_flex()
                                                     .w_full()
                                                     .gap_2()
                                                     .items_center()
-                                                    .child(
-                                                        div()
-                                                            .text_xs()
-                                                            .text_color(p.text_secondary)
-                                                            .child(crate::i18n::t("These monitors come from the studio because the engine isn't hosting video right now. Assignments apply once a wallpaper is playing.")),
-                                                    )
+                                                    .justify_center()
                                                     .child(Self::card_button(
                                                         &p,
                                                         "disp-apply-selected",
                                                         crate::i18n::t("Apply selected wallpaper").into(),
                                                         cx,
                                                         |this, cx| this.apply(cx),
-                                                    )),
+                                                    ))
+                                                    .child(
+                                                        div()
+                                                            .id("disp-studio-monitors")
+                                                            .flex()
+                                                            .items_center()
+                                                            .child(glyph('\u{E946}', 13., p.text_secondary))
+                                                            .tooltip(crate::ui::tip::tip(
+                                                                &p,
+                                                                crate::i18n::t("These monitors come from the studio because the engine isn't hosting video right now. Assignments apply once a wallpaper is playing."),
+                                                            )),
+                                                    ),
                                             )
                                         }),
                                 ),
