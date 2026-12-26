@@ -138,8 +138,9 @@ pub fn parse_css_hex(text: &str) -> Option<Hsla> {
     match t.len() {
         6 => hex_part(t).map(|c| rgb(c).into()),
         8 => {
-            let c = hex_part(&t[..6])?;
-            let a = u8::from_str_radix(&t[6..], 16).ok()?;
+            // `get`: eight bytes may be fewer letters, and a cut inside one would panic.
+            let c = hex_part(t.get(..6)?)?;
+            let a = u8::from_str_radix(t.get(6..)?, 16).ok()?;
             let mut h: Hsla = rgb(c).into();
             h.a = f32::from(a) / 255.0;
             Some(h)
@@ -517,6 +518,8 @@ mod tests {
         assert!((half.a - 0x80 as f32 / 255.0).abs() < 0.01);
         assert_eq!(parse_css_hex("nonsense"), None);
         assert_eq!(parse_css_hex("#12345"), None);
+        // eight bytes, but the sixth is inside the last letter
+        assert_eq!(parse_css_hex("#12345€"), None);
     }
 
     #[test]
