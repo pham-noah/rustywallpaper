@@ -3349,13 +3349,7 @@ impl Studio {
                             .text_color(p.accent)
                             .child(glyph('\u{E8E5}', 28., p.accent)),
                     )
-                    .child(div().text_sm().child(crate::i18n::t("Drop files or folders to import")))
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(p.text_secondary)
-                            .child(crate::i18n::t("Copies the files into the library and makes posters.")),
-                    ),
+                    .child(glyph('\u{E896}', 20., p.text_secondary)),
             )
             .into_any_element()
     }
@@ -4700,17 +4694,26 @@ impl Studio {
                     .text_color(p.text)
                     .child(if library_empty { crate::i18n::t("Nothing here yet") } else { crate::i18n::t("Nothing matches") }),
             )
-            .child(
-                div()
-                    .max_w(px(360.))
-                    .text_xs()
-                    .text_color(p.text_secondary)
-                    .child(if library_empty {
-                        crate::i18n::t("Drop a video, GIF, image, web page or scene folder on this window. It is copied into the library and shows up here.")
-                    } else {
-                        crate::i18n::t("Try another search, or clear the filter.")
-                    }),
-            );
+            .when(library_empty, |d| {
+                d.child(
+                    div()
+                        .id("empty-drop-hint")
+                        .w(px(72.))
+                        .h(px(52.))
+                        .rounded(px(8.))
+                        .border_1()
+                        .border_dashed()
+                        .border_color(p.border)
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(glyph('\u{E710}', 20., p.text_secondary))
+                        .tooltip(crate::ui::tip::tip(
+                            &p,
+                            crate::i18n::t("Drop a video, GIF, image, web page or scene folder on this window. It is copied into the library and shows up here."),
+                        )),
+                )
+            });
         if library_empty {
             col = col.child(Self::card_button(
                 &p,

@@ -291,16 +291,6 @@ impl Studio {
                 }
             };
             let is_live = self.widget_edit == live;
-            // One card for the layout pick: title carries the live
-            // state, the description carries whichever caution applies
-            // (specific layout exists / not live / none).
-            let mut layout_desc =
-                crate::i18n::t("Edit the shared layout every wallpaper uses, or give this wallpaper its own.").to_string();
-            if matches!(self.widget_edit, WidgetLayoutKey::General)
-                && playing_path.is_empty()
-            {
-                layout_desc = crate::i18n::t("The layout every wallpaper uses. Pick a wallpaper to give it its own.").to_string();
-            }
             left_kids.push(
                 Self::card(
                     &p,
@@ -310,7 +300,7 @@ impl Studio {
                         edit_label,
                         if is_live { crate::i18n::t(" · live") } else { crate::i18n::t(" · not live") }
                     ),
-                    &layout_desc,
+                    "",
                     if playing_path.is_empty() {
                         div().into_any_element()
                     } else {
@@ -395,15 +385,6 @@ impl Studio {
                     );
                 }
             }
-            if matches!(self.widget_edit, WidgetLayoutKey::Wallpaper(_)) && !is_live {
-                left_kids.push(
-                    div()
-                        .text_xs()
-                        .text_color(muted)
-                        .child(crate::i18n::t("Saved to this wallpaper's layout. It goes live when this wallpaper plays."))
-                        .into_any_element(),
-                );
-            }
         }
 
         left_kids.push(
@@ -411,7 +392,7 @@ impl Studio {
                 &p,
                 Some('\u{E74C}'),
                 crate::i18n::t("Desktop widgets"),
-                crate::i18n::t("Turns every widget on or off."),
+                "",
                 self.switch_control(&p, "wgt-master", self.settings.show_widgets, cx, |this, cx| {
                     this.settings.show_widgets = !this.settings.show_widgets;
                     save_settings(&this.settings);
@@ -426,7 +407,7 @@ impl Studio {
                 &p,
                 Some('\u{E72E}'),
                 crate::i18n::t("Lock all widgets"),
-                crate::i18n::t("Stops widgets from being dragged on the desktop."),
+                "",
                 self.switch_control(&p, "wgt-lock", cfg.global_locked, cx, |this, cx| {
                     if let Some(c) = this.widgets_cfg.as_mut() { c.global_locked = !c.global_locked; }
                     this.send_widgets_config(cx);
@@ -671,10 +652,21 @@ impl Studio {
         if act_rows.is_empty() {
             act_rows.push(
                 div()
-                    .p_3()
-                    .text_sm()
-                    .text_color(muted)
-                    .child(crate::i18n::t("No widgets yet. Add one from the catalog below."))
+                    .id("wgt-empty-active")
+                    .w_full()
+                    .h(px(56.))
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(border)
+                    .bg(p.tile_bg)
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glyph('\u{E710}', 16., muted))
+                    .tooltip(crate::ui::tip::tip(
+                        &p,
+                        crate::i18n::t("No widgets yet. Add one from the catalog below."),
+                    ))
                     .into_any_element(),
             );
         }
@@ -758,7 +750,6 @@ impl Studio {
             }),
         );
 
-        left_kids.push(Self::wgt_caption(&p, "CATALOG · CLICK TO ADD"));
         let mut cat_rows: Vec<AnyElement> = Vec::new();
         // The paths go in at once and the pictures are drawn off the UI thread (tens of ms each
         // x 31 = a visible tab-switch stall); their sizes follow when they are all on disk.
@@ -961,7 +952,25 @@ impl Studio {
                     }
                     pk.push(Self::wgt_heading(&p, crate::i18n::t("Your widgets")));
                     if board.is_empty() {
-                        pk.push(div().text_sm().text_color(muted).child(crate::i18n::t("Nothing placed yet. Add a widget from the catalog on the left, or press Add starter pack.")).into_any_element());
+                        pk.push(
+                            div()
+                                .id("wgt-empty-board")
+                                .w_full()
+                                .h(px(110.))
+                                .rounded(px(8.))
+                                .border_1()
+                                .border_color(border)
+                                .bg(p.tile_bg)
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .child(glyph('\u{E8A9}', 22., muted))
+                                .tooltip(crate::ui::tip::tip(
+                                    &p,
+                                    crate::i18n::t("Nothing placed yet. Add a widget from the catalog on the left, or press Add starter pack."),
+                                ))
+                                .into_any_element(),
+                        );
                     } else {
                         pk.push(v_flex().w_full().gap_2().children(board).into_any_element());
                     }
@@ -1058,13 +1067,6 @@ impl Studio {
                                 .into_any_element(),
                         );
                     }
-                    pk.push(
-                        div()
-                            .text_xs()
-                            .text_color(muted)
-                            .child(crate::i18n::t("Fitted to this pane. Drag here to move it, or drag it on the desktop to place it."))
-                            .into_any_element(),
-                    );
                     // A delete here too, same one-click as the row X.
                     let uid_del = w.uid.clone();
                     let del_name = litewall_core::widgets::find_catalog(&w.kind)
@@ -1176,9 +1178,21 @@ impl Studio {
         match &sel_inst {
             None => rk.push(
                 div()
-                    .text_sm()
-                    .text_color(muted)
-                    .child(crate::i18n::t("Pick a widget on the left to edit it here. Its preview shows in the middle."))
+                    .id("wgt-empty-editor")
+                    .w_full()
+                    .h(px(110.))
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(border)
+                    .bg(p.tile_bg)
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glyph('\u{E70F}', 22., muted))
+                    .tooltip(crate::ui::tip::tip(
+                        &p,
+                        crate::i18n::t("Pick a widget on the left to edit it here. Its preview shows in the middle."),
+                    ))
                     .into_any_element(),
             ),
                         Some(w) => {
@@ -1233,7 +1247,7 @@ impl Studio {
                     rk.push(Self::card_block(
                         &p,
                         "Name",
-                        crate::i18n::t("Shown in the widget list. Type, then press Enter or click away to save."),
+                        "",
                         div()
                             .w_full()
                             .h(px(28.))
@@ -1439,10 +1453,7 @@ impl Studio {
                     &p,
                     None,
                     "Accent",
-                    &crate::i18n::tf(
-                        "Current colour #{hex}. Pick a preset, or type a hex code.",
-                        &[("hex", format!("{:06X}", w.accent_rgb))],
-                    ),
+                    "",
                     h_flex()
                         .flex_1().min_w_0().flex_wrap()
                         .gap_1()
@@ -1574,7 +1585,6 @@ impl Studio {
 
                 let param_entry = litewall_core::widgets::find_catalog(&w.kind);
                 let param_label = param_entry.map(|e| e.param_label).unwrap_or("Option");
-                let param_default = param_entry.map(|e| e.default_param).unwrap_or("");
                 // Real controls per param kind — the old design was ONE
                 // free-text box whose meaning silently changed per widget
                 // (24h/12h? cities? cpu/gpu/ram?), Enter-to-save with no
@@ -1993,42 +2003,6 @@ impl Studio {
                         .child(Input::new(&self.widget_param_state).appearance(false).px_0())
                         .into_any_element(),
                 };
-                let param_is_text = !matches!(
-                    w.kind.as_str(),
-                    "mond_clock" | "valli_clock" | "glass_pill_clock" | "flip_clock"
-                        | "nothing_clock" | "nothing_twin_dials" | "sparkline_graph"
-                        | "month_calendar" | "nothing_uptime" | "world_clock"
-                        | "nothing_weather" | "smart_summary" | "photo_frame"
-                );
-                let param_desc: String = match w.kind.as_str() {
-                    "world_clock" => "Pick up to 3 cities. LOCAL always comes first.".to_string(),
-                    "nothing_weather" | "smart_summary" => {
-                        crate::i18n::t("Auto follows this PC's weather. Or pick a city.").to_string()
-                    }
-                    "photo_frame" => {
-                        crate::i18n::t("Image file or folder path for the slide show. Type, then press Enter or click away to save.").to_string()
-                    }
-                    "net_speed_ping" => {
-                        crate::i18n::t("IPv4 address the card pings, for example 1.1.1.1. Saved on Enter or click away.").to_string()
-                    }
-                    "nothing_ticker" => {
-                        crate::i18n::t("Two market symbols, comma separated, like BTC,NVDA. Saved on Enter or click away.").to_string()
-                    }
-                    "drive_vaults" => {
-                        crate::i18n::t("Drive letters, comma separated, like C,D. Empty shows every drive.").to_string()
-                    }
-                    "app_dock" => {
-                        "Entries as Name=Path or Name=URL, separated by |. Saved on Enter or click away.".to_string()
-                    }
-                    _ if param_is_text => {
-                        if param_default.is_empty() {
-                            crate::i18n::t("Type, then press Enter or click away to save.").to_string()
-                        } else {
-                            crate::i18n::tf("Type, then press Enter or click away to save. Default: {param_default}", &[("param_default", format!("{}", param_default))])
-                        }
-                    }
-                    _ => "Applies immediately.".to_string(),
-                };
                 // Kinds whose renderer never reads `param` (checked in
                 // widget_render.rs / widgets.rs): an Option field there was
                 // a dead input, so the card is skipped.
@@ -2038,7 +2012,7 @@ impl Studio {
                         | "thermal_power_pill" | "display_fps_badge" | "monstercat_eq"
                 );
                 if !param_dead {
-                    rk.push(Self::card_block(&p, param_label, &param_desc, param_control));
+                    rk.push(Self::card_block(&p, param_label, "", param_control));
                 }
 
                 rk.push(Self::card_block(

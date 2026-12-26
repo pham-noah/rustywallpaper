@@ -68,17 +68,20 @@ impl Studio {
         // ---- left column: selection, form, items ----
         let picker: AnyElement = if self.playlists.is_empty() {
             div()
+                .id("pl-empty-picker")
                 .h(px(28.))
                 .px_3()
                 .flex()
                 .items_center()
+                .justify_center()
                 .rounded(px(6.))
                 .border_1()
                 .border_color(border)
                 .bg(hover)
                 .text_sm()
                 .text_color(muted)
-                .child(crate::i18n::t("No playlists yet. Create one below."))
+                .child(glyph('\u{E946}', 14., muted))
+                .tooltip(crate::ui::tip::tip(&p, crate::i18n::t("No playlists yet. Create one below.")))
                 .into_any_element()
         } else {
             let label = sel_pl
@@ -216,18 +219,24 @@ impl Studio {
             }
             Some(_) => item_rows.push(
                 div()
+                    .id("pl-empty-items")
                     .p_3()
-                    .text_sm()
-                    .text_color(muted)
-                    .child(crate::i18n::t("Empty. Select a wallpaper on the Installed page, then press Add selected."))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glyph('\u{E8FD}', 18., muted))
+                    .tooltip(crate::ui::tip::tip(&p, crate::i18n::t("Empty. Select a wallpaper on the Installed page, then press Add selected.")))
                     .into_any_element(),
             ),
             None => item_rows.push(
                 div()
+                    .id("pl-empty-no-selection")
                     .p_3()
-                    .text_sm()
-                    .text_color(muted)
-                    .child(crate::i18n::t("Create a playlist below, then add wallpapers to it"))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glyph('\u{E8FD}', 18., muted))
+                    .tooltip(crate::ui::tip::tip(&p, crate::i18n::t("Create a playlist below, then add wallpapers to it")))
                     .into_any_element(),
             ),
         }

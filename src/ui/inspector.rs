@@ -227,7 +227,7 @@ pub(crate) fn inspector_cards(&self, p: &Palette, cx: &mut Context<Self>) -> Vec
             out.push(Self::settings_card(
                 p,
                 "Fit",
-                crate::i18n::t("How the wallpaper fills each display."),
+                "",
                 h_flex()
                     .w_full()
                     .p(px(2.))
@@ -280,7 +280,7 @@ pub(crate) fn inspector_cards(&self, p: &Palette, cx: &mut Context<Self>) -> Vec
                                 div()
                                     .text_xs()
                                     .text_color(p.text_secondary)
-                                    .child(crate::i18n::tf("Editing {label} · press Enter to save", &[("label", format!("{}", label))])),
+                                    .child(label.to_string()),
                             )
                             .child(self.pref_field(
                                 p,
@@ -464,7 +464,7 @@ pub(crate) fn inspector_cards(&self, p: &Palette, cx: &mut Context<Self>) -> Vec
         out.push(Self::settings_card(
             p,
             crate::i18n::t("Playback speed"),
-            crate::i18n::t("How fast the wallpaper plays. 1× is normal speed."),
+            "",
             h_flex()
                 .w_full()
                 .items_center()
@@ -508,19 +508,12 @@ pub(crate) fn inspector_cards(&self, p: &Palette, cx: &mut Context<Self>) -> Vec
         // ---- Adjust ----
         out.push(Self::settings_section(p, "Color"));
         let names = ["Brightness", "Contrast", "Saturation", "Hue", "Sharpness"];
-        let descs = [
-            crate::i18n::t("How bright the picture is."),
-            crate::i18n::t("Difference between dark and light areas."),
-            crate::i18n::t("How vivid the colours are."),
-            crate::i18n::t("Shifts all colours around the wheel."),
-            crate::i18n::t("Higher looks crisper, lower softer."),
-        ];
         for i in 0..5usize {
             let v = self.settings.visual[i];
             out.push(Self::settings_card(
                 p,
                 names[i],
-                descs[i],
+                "",
                 h_flex()
                     .w_full()
                     .items_center()
