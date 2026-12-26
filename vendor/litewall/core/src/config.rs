@@ -550,7 +550,7 @@ impl Command {
         if command.verb == "assign" && command.assignments.is_empty() {
             return Err(Error::new("Assignments required"));
         }
-        const VERBS: [&str; 42] = [
+        const VERBS: [&str; 37] = [
             "assign",
             "autostart",
             "playlist",
@@ -583,11 +583,6 @@ impl Command {
             "taskbar-hud-restore",
             "start-menu-config",
             "start-menu-restore",
-            "radial-config",
-            "radial-open",
-            "radial-close",
-            "radial-toggle",
-            "radial-capture",
             "widgets-config",
             "widgets-restore",
             "widgets-capture",
@@ -723,7 +718,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn taskbar_and_radial_commands_roundtrip_payload() {
+    fn taskbar_commands_roundtrip_payload() {
         let mut cmd = Command::default();
         cmd.verb = "taskbar-config".into();
         let mut pl = Json::object();
@@ -732,10 +727,6 @@ mod tests {
         let parsed = Command::parse(&cmd.json().dump()).unwrap();
         assert_eq!(parsed.verb, "taskbar-config");
         assert_eq!(parsed.payload.bool_field("enabled"), Some(true));
-
-        let open = Command::parse(r#"{"command":"radial-toggle"}"#).unwrap();
-        assert_eq!(open.verb, "radial-toggle");
-        assert!(open.payload.is_null());
 
         let sm = Command::parse(
             r#"{"command":"start-menu-config","payload":{"enabled":true,"style":"glass","opacity":0}}"#,

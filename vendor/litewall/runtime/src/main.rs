@@ -409,10 +409,6 @@ fn run_cli(args: Vec<String>) -> Result<i32> {
             )
             .and_then(|v| litewall_core::start_menu::StartMenuSettings::parse(&v))
             .is_ok_and(|s| s.enabled);
-        let radial_on = dir.join("radial-wheel.json").is_file()
-            && read_json(&dir.join("radial-wheel.json"), litewall_win::fileio::MESSAGE_LIMIT)
-                .and_then(|v| litewall_core::radial::RadialSettings::parse(&v))
-                .is_ok_and(|s| s.enabled);
         let hud_on = dir.join("taskbar-hud.json").is_file()
             && read_json(&dir.join("taskbar-hud.json"), litewall_win::fileio::MESSAGE_LIMIT)
                 .and_then(|v| litewall_core::taskbar_hud::TaskbarHudSettings::parse(&v))
@@ -425,7 +421,6 @@ fn run_cli(args: Vec<String>) -> Result<i32> {
             && !file.is_file()
             && !taskbar_on
             && !start_menu_on
-            && !radial_on
             && !hud_on
             && !widgets_on
         {
@@ -445,7 +440,6 @@ fn run_cli(args: Vec<String>) -> Result<i32> {
             && (!config.active || !litewall_core::config::is_media_kind(&config.kind))
             && !taskbar_on
             && !start_menu_on
-            && !radial_on
             && !hud_on
             && !widgets_on
         {

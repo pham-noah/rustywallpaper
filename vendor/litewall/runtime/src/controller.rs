@@ -25,7 +25,6 @@ use litewall_core::policy::{
     LOCKED, PAUSED, REMOTE, SAVER, STOPPING, SUSPENDING,
 };
 use litewall_core::presenters::{OutputIdentity, OutputRecord};
-use litewall_core::radial::{parse_trigger_binding, RadialSettings};
 use litewall_core::resource_gate::ResourceGate;
 use litewall_core::session_gate::SessionGate;
 use litewall_core::settings::{auto_switch_signature, sync_global_behavior};
@@ -52,7 +51,6 @@ use litewall_win::handles::OwnedHandle;
 use litewall_win::hotkeys::{GlobalHotkeys, HotkeyAction, WM_HOTKEY_MSG};
 use litewall_win::ipc::PipeServer;
 use litewall_win::qos::{QosMode, ThreadQos};
-use litewall_win::radial::RadialOverlay;
 use litewall_win::session::{
     is_remote_session, local_hour_minute, power_snapshot, read_session, system_uses_light_theme,
 };
@@ -62,7 +60,6 @@ use litewall_win::taskbar::{TapStatus, TaskbarController};
 use litewall_win::taskbar_hud::{HudTaskbarContext, TaskbarHudController};
 use litewall_win::telemetry::SystemTelemetry;
 use litewall_win::tray::{Action as TrayAction, RuntimeTray, TRAY_CALLBACK};
-use litewall_win::trigger::{GlobalMouseTrigger, WM_RADIAL_MOUSE_TRIGGER};
 use litewall_win::widgets::DesktopWidgetsController;
 use litewall_win::{fileio, imaging, paths, strings, wallpaper};
 use std::collections::{BTreeMap, VecDeque};
@@ -132,7 +129,6 @@ pub(crate) enum QueuedMsg {
     TrayCallback { lparam: isize },
     TrayCommand { id: u32 },
     Hotkey { id: i32 },
-    RadialMouseTrigger,
     ThemeChanged,
     Power(QueuedPower),
     WtsSessionChange,
@@ -449,8 +445,6 @@ pub(crate) struct Controller {
     pub(crate) recovery_count: u64,
     pub(crate) last_ready_at: Option<Instant>,
     pub(crate) hotkeys: GlobalHotkeys,
-    pub(crate) mouse_trigger: GlobalMouseTrigger,
-    pub(crate) radial_capturing: bool,
     pub(crate) foreground_app: String,
     pub(crate) paused_by_app_rule: bool,
     pub(crate) auto_switch_slot: String,
@@ -473,11 +467,6 @@ pub(crate) struct Controller {
     pub(crate) last_wallpaper_fps: f32,
     pub(crate) start_menu_settings: StartMenuSettings,
     pub(crate) start_menu: StartMenuController,
-    pub(crate) radial_settings: RadialSettings,
-    pub(crate) radial: RadialOverlay,
-    pub(crate) radial_vis_dirty: bool,
-    pub(crate) radial_vis_dirty_at: Option<Instant>,
-    pub(crate) radial_last_vis_eval: Option<Instant>,
     pub(crate) taskbar_dirty: bool,
     pub(crate) taskbar_dirty_at: Option<Instant>,
     pub(crate) taskbar_last_eval: Option<Instant>,
@@ -633,8 +622,6 @@ impl Controller {
             recovery_count: 0,
             last_ready_at: None,
             hotkeys: GlobalHotkeys::new(),
-            mouse_trigger: GlobalMouseTrigger::new(),
-            radial_capturing: false,
             foreground_app: String::new(),
             paused_by_app_rule: false,
             auto_switch_slot: String::new(),
@@ -657,11 +644,6 @@ impl Controller {
             last_wallpaper_fps: 0.0,
             start_menu_settings: StartMenuSettings::default(),
             start_menu: StartMenuController::new(),
-            radial_settings: RadialSettings::default(),
-            radial: RadialOverlay::new(),
-            radial_vis_dirty: false,
-            radial_vis_dirty_at: None,
-            radial_last_vis_eval: None,
             taskbar_dirty: false,
             taskbar_dirty_at: None,
             taskbar_last_eval: None,
@@ -824,14 +806,6 @@ impl Controller {
                 self.start_menu_settings = parsed;
             }
         }
-        let rad_path = self.directory.join("radial-wheel.json");
-        if rad_path.is_file() {
-            if let Ok(parsed) =
-                fileio::read_json(&rad_path, fileio::MESSAGE_LIMIT).and_then(|v| RadialSettings::parse(&v))
-            {
-                self.radial_settings = parsed;
-            }
-        }
         let hud_path = self.directory.join("taskbar-hud.json");
         if hud_path.is_file() {
             if let Ok(parsed) = fileio::read_json(&hud_path, fileio::MESSAGE_LIMIT)
@@ -848,8 +822,6 @@ impl Controller {
                 self.widgets_settings = parsed;
             }
         }
-        let _ = self.radial.init(self.window, &self.radial_settings);
-        self.sync_radial_visibility();
         if self.taskbar_settings.enabled {
             self.taskbar.apply(&self.taskbar_settings);
             self.taskbar_last_eval = Some(Instant::now());
@@ -1227,28 +1199,13 @@ impl Controller {
         }
     }
 
-    pub(crate) fn sync_radial_visibility(&mut self) {
-        self.radial_vis_dirty = false;
-        self.radial_vis_dirty_at = None;
-        if self.shutdown || !self.radial_settings.enabled {
-            return;
-        }
-        let own_pid = unsafe { GetCurrentProcessId() };
-        self.radial
-            .sync_visibility(own_pid, exclusive_d3d_fullscreen_active());
-        self.radial_last_vis_eval = Some(Instant::now());
-    }
-
     pub(crate) fn sync_hotkeys(&mut self) {
         if self.window.0.is_null() {
             self.hotkeys.unregister();
-            self.mouse_trigger.unregister();
             return;
         }
         let wallpaper_hk = self.config.settings.behavior.hotkeys;
         let b = &self.config.settings.behavior;
-        let radial_spec = (!self.radial_capturing && self.radial_settings.enabled)
-            .then_some(self.radial_settings.hotkey.as_str());
         self.hotkeys.register_bindings_with_radial(
             self.window,
             wallpaper_hk,
@@ -1258,10 +1215,8 @@ impl Controller {
                 b.hotkey_next.as_str(),
                 b.hotkey_prev.as_str(),
             ],
-            radial_spec,
+            None,
         );
-        let mouse_binding = radial_spec.and_then(parse_trigger_binding);
-        self.mouse_trigger.sync(self.window, mouse_binding.as_ref());
     }
 
     pub(crate) fn ensure_topology_outputs(&self) -> Vec<OutputMapping> {
@@ -1355,11 +1310,7 @@ impl Controller {
             HotkeyAction::MuteToggle => self.tray_action(TrayAction::MuteToggle as u32),
             HotkeyAction::NextWallpaper => self.tray_action(TrayAction::Next as u32),
             HotkeyAction::PrevWallpaper => self.tray_action(TrayAction::Previous as u32),
-            HotkeyAction::RadialMenu => {
-                let own_pid = unsafe { GetCurrentProcessId() };
-                self.radial
-                    .toggle_at_cursor_checked(own_pid, exclusive_d3d_fullscreen_active());
-            }
+            HotkeyAction::RadialMenu => {}
         }
     }
 
@@ -2139,12 +2090,7 @@ impl Controller {
             if let Some(media) = &self.media {
                 media.set_fullscreen_active(any_fullscreen);
             }
-            if self.radial_settings.enabled {
-                self.radial_vis_dirty = true;
-            }
             changed = true;
-        } else if exclusive_fs && self.radial_settings.enabled && self.radial_settings.hide_in_fullscreen {
-            self.radial_vis_dirty = true;
         }
         if let Some(media) = &self.media {
             if unblock_occlusion {
@@ -2351,9 +2297,6 @@ impl Controller {
                     self.hibernate_due_at = None;
                     self.hibernated_count = self.hibernated_count.saturating_add(1);
                     self.state = "quiescent-hibernated".into();
-                    if !self.radial.is_open() {
-                        self.radial.release_surface_caches();
-                    }
                     if !self.taskbar_hud_settings.enabled && !self.widgets_settings.any_active() {
                         litewall_win::d2d_shared::release_target();
                     }
@@ -4781,7 +4724,6 @@ impl Controller {
                     && !candidate.active
                     && !self.taskbar_settings.enabled
                     && !self.start_menu_settings.enabled
-                    && !self.radial_settings.enabled
                     && !self.taskbar_hud_settings.enabled
                     && !self.widgets_settings.any_active()
                 {
@@ -4969,54 +4911,6 @@ impl Controller {
                 self.start_menu_recheck_until = None;
                 self.start_menu_status_sig = self.start_menu.status_signature();
                 self.persist_status();
-                Ok(self.snapshot(false))
-            }
-            "radial-config" => {
-                let next = RadialSettings::parse(&command.payload)?;
-                let _ = fileio::write_json(&self.directory.join("radial-wheel.json"), &next.json());
-                self.radial_settings = next;
-                self.radial.apply_settings(&self.radial_settings);
-                self.sync_radial_visibility();
-                self.sync_hotkeys();
-                self.attach_tray();
-                if self.state == "starting" {
-                    self.state = "desktop-tools".into();
-                }
-                self.persist_status_throttled();
-                Ok(self.snapshot(false))
-            }
-            "radial-open" => {
-                self.attach_tray();
-                self.sync_hotkeys();
-                if self.state == "starting" {
-                    self.state = "desktop-tools".into();
-                }
-                self.radial.open_at_cursor();
-                Ok(self.snapshot(false))
-            }
-            "radial-close" => {
-                self.radial.begin_close();
-                Ok(self.snapshot(false))
-            }
-            "radial-toggle" => {
-                self.attach_tray();
-                self.sync_hotkeys();
-                if self.state == "starting" {
-                    self.state = "desktop-tools".into();
-                }
-                let own_pid = unsafe { GetCurrentProcessId() };
-                self.radial
-                    .toggle_at_cursor_checked(own_pid, exclusive_d3d_fullscreen_active());
-                Ok(self.snapshot(false))
-            }
-            "radial-capture" => {
-                let capturing = command
-                    .payload
-                    .get("capturing")
-                    .and_then(Json::as_bool)
-                    .unwrap_or(false);
-                self.radial_capturing = capturing;
-                self.sync_hotkeys();
                 Ok(self.snapshot(false))
             }
             "hotkey" => {
@@ -5348,12 +5242,10 @@ impl Drop for Controller {
             box_q.events.clear();
         }
         self.hotkeys.unregister();
-        self.mouse_trigger.unregister();
         self.taskbar_hud.restore();
         self.widgets.restore();
         self.taskbar.restore();
         self.start_menu.restore();
-        self.radial.destroy();
         self.tray.remove();
         self.policy.set(STOPPING, true);
         self.stop_domain();
@@ -5418,8 +5310,6 @@ unsafe extern "system" fn window_proc(hwnd: HWND, message: u32, w: WPARAM, l: LP
         }
     } else if message == WM_HOTKEY_MSG {
         Some(QueuedMsg::Hotkey { id: w.0 as i32 })
-    } else if message == WM_RADIAL_MOUSE_TRIGGER {
-        Some(QueuedMsg::RadialMouseTrigger)
     } else if message == 0x001E {
         // WM_TIMECHANGE: re-evaluate schedule slot immediately on clock/timezone changes.
         Some(QueuedMsg::ThemeChanged)
@@ -5620,35 +5510,6 @@ impl Controller {
         {
             self.visibility_dirty_at
                 .get_or_insert_with(|| Instant::now() + Duration::from_millis(60));
-        }
-        if self.radial_settings.enabled
-            && (self.radial_settings.hide_on_overlap || self.radial_settings.hide_in_fullscreen)
-        {
-            if matches!(
-                event,
-                litewall_win::event_hooks::EVENT_SYSTEM_FOREGROUND
-                    | litewall_win::event_hooks::EVENT_SYSTEM_MINIMIZESTART
-                    | litewall_win::event_hooks::EVENT_SYSTEM_MINIMIZEEND
-                    | litewall_win::event_hooks::EVENT_SYSTEM_MOVESIZEEND
-                    | litewall_win::event_hooks::EVENT_OBJECT_DESTROY
-                    | litewall_win::event_hooks::EVENT_OBJECT_HIDE
-                    | litewall_win::event_hooks::EVENT_OBJECT_CLOAKED
-                    | litewall_win::event_hooks::EVENT_OBJECT_UNCLOAKED
-            ) {
-                self.radial_vis_dirty = true;
-                self.radial_vis_dirty_at = None;
-            } else if object == 0
-                && matches!(
-                    event,
-                    litewall_win::event_hooks::EVENT_OBJECT_LOCATIONCHANGE
-                        | litewall_win::event_hooks::EVENT_OBJECT_SHOW
-                        | litewall_win::event_hooks::EVENT_OBJECT_REORDER
-                        | litewall_win::event_hooks::EVENT_OBJECT_STATECHANGE
-                )
-            {
-                self.radial_vis_dirty_at
-                    .get_or_insert_with(|| Instant::now() + Duration::from_millis(40));
-            }
         }
         if event == litewall_win::event_hooks::EVENT_OBJECT_DESTROY
             && (hwnd == self.topology.progman

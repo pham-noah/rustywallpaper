@@ -1,21 +1,16 @@
 //! Desktop page (Performance nav entry): Taskbar | Live Stats (HUD) |
-//! Start Menu tabs on the left, Radial wheel editor on the right. Flow
-//! layout; every control edits the in-memory engine cfg and sends the whole
-//! document (`send_tool_config`), sliders on Release. `sc` is only
-//! consulted for the right pane's width.
+//! Start Menu tabs. Flow layout; every control edits the in-memory engine
+//! cfg and sends the whole document (`send_tool_config`), sliders on Release.
 
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::scroll::{Scrollbar, ScrollbarMode};
-use gpui_kit::component::slider::{Slider, SliderEvent, SliderValue};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use crate::engine;
 use crate::layout;
 use crate::palette::Palette;
-use crate::{glyph, Studio};
+use crate::Studio;
 
 impl Studio {
     /// Unbiased (Mica) delegate; see the doc on the `wgt_` helper.
@@ -537,290 +532,7 @@ impl Studio {
         v_flex().w_full().gap_2().children(kids).into_any_element()
     }
 
-    /// Radial wheel editor (right pane, all tabs).
-    fn desk_radial_body(&self, cx: &mut Context<Self>) -> AnyElement {
-        let p = self.p;
-        let muted = p.text_secondary;
-        let Some(cfg) = self.radial_cfg.clone() else {
-            return div().child(crate::i18n::t("Radial settings unavailable")).into_any_element();
-        };
-        let mut kids: Vec<AnyElement> = Vec::new();
-        kids.push(Self::desk_heading(&p, crate::i18n::t("Radial wheel")));
-        kids.push(
-            self.switch_button(
-                &p,
-                "desk-rad-enable",
-                crate::i18n::t("Radial wheel"),
-                cfg.enabled,
-                cx,
-                |this, cx| {
-                    if let Some(c) = this.radial_cfg.as_mut() { c.enabled = !c.enabled; }
-                    this.send_tool_config("radial-config", cx);
-                    cx.notify();
-                },
-            ),
-        );
-        if let Some(note) = self.playing.as_ref().map(|n| n.radial_note.clone()) {
-            if !note.is_empty() {
-                kids.push(div().text_xs().text_color(p.text_secondary).child(note).into_any_element());
-            }
-        }
-        kids.push(Self::desk_caption(&p, crate::i18n::t("LAUNCH MODE")));
-        let mut mode_row: Vec<AnyElement> = Vec::new();
-        for (id, label) in [("hover-instant", "Hover"), ("hover-dwell", "Dwell"), ("click", "Click")] {
-            let id_s = id.to_string();
-            let on = cfg.launch_mode == id_s;
-            mode_row.push(
-                div()
-                    .id(format!("{}-{}", "desk-rad-mode", id_s))
-                    .flex_1()
-                    .h(px(28.))
-                    .px_2()
-                    .rounded(px(4.))
-                    .border_1()
-                    .border_color(hsla(0., 0., 0., 0.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .text_sm()
-                    .cursor_pointer()
-                    .focus_visible(|sf| sf.border_color(Hsla { a: 0.85, ..p.accent }))
-                    .when(on, |d| d.bg(p.accent).shadow_sm().font_weight(gpui::FontWeight::MEDIUM).text_color(p.accent_text))
-                    .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)).active(|s| s.bg(p.pressed)))
-                    .child(label)
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(c) = this.radial_cfg.as_mut() { c.launch_mode = id_s.clone(); }
-                        this.send_tool_config("radial-config", cx);
-                        cx.notify();
-                    }))
-                    .into_any_element(),
-            );
-        }
-        kids.push(h_flex().w_full().gap_1().children(mode_row).into_any_element());
-        kids.push(Self::desk_slider_row(
-            &p,
-            "DWELL TIMEOUT",
-            format!("{}ms", cfg.dwell_ms),
-            self.slider_for(11, self.radial_dwell_slider.clone(), &p, cx),
-        ));
-        kids.push(Self::desk_slider_row(
-            &p,
-            crate::i18n::t("WHEEL RADIUS"),
-            format!("{}px", cfg.radius_dip),
-            self.slider_for(12, self.radial_radius_slider.clone(), &p, cx),
-        ));
-        kids.push(Self::desk_slider_row(
-            &p,
-            crate::i18n::t("GLASS OPACITY"),
-            format!("{}%", cfg.glass_opacity),
-            self.slider_for(13, self.radial_glass_slider.clone(), &p, cx),
-        ));
-        kids.push(Self::desk_caption(&p, "ANIMATION"));
-        let mut anim_row: Vec<AnyElement> = Vec::new();
-        for (id, label) in [("instant", "Instant"), ("snappy", "Snappy"), ("smooth", "Smooth"), ("cinematic", "Cinematic")] {
-            let id_s = id.to_string();
-            let on = cfg.anim_speed == id_s;
-            anim_row.push(
-                div()
-                    .id(format!("{}-{}", "desk-rad-anim", id_s))
-                    .flex_1()
-                    .h(px(28.))
-                    .px_2()
-                    .rounded(px(4.))
-                    .border_1()
-                    .border_color(hsla(0., 0., 0., 0.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .text_sm()
-                    .cursor_pointer()
-                    .focus_visible(|sf| sf.border_color(Hsla { a: 0.85, ..p.accent }))
-                    .when(on, |d| d.bg(p.accent).shadow_sm().font_weight(gpui::FontWeight::MEDIUM).text_color(p.accent_text))
-                    .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)).active(|s| s.bg(p.pressed)))
-                    .child(label)
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(c) = this.radial_cfg.as_mut() { c.anim_speed = id_s.clone(); }
-                        this.send_tool_config("radial-config", cx);
-                        cx.notify();
-                    }))
-                    .into_any_element(),
-            );
-        }
-        kids.push(h_flex().w_full().gap_1().children(anim_row).into_any_element());
-        for (id_name, label, on, which) in [
-            ("desk-rad-flick", crate::i18n::t("Outer flick launch"), cfg.outer_flick_launch, 0usize),
-            ("desk-rad-float", crate::i18n::t("Floating button"), cfg.floating_button, 1usize),
-            ("desk-rad-overlap", crate::i18n::t("Hide on overlap"), cfg.hide_on_overlap, 2usize),
-            ("desk-rad-fs", crate::i18n::t("Hide in fullscreen"), cfg.hide_in_fullscreen, 3usize),
-        ] {
-            kids.push(self.switch_button(
-                &p,
-                id_name,
-                &label,
-                on,
-                cx,
-                move |this, cx| {
-                    if let Some(c) = this.radial_cfg.as_mut() {
-                        match which {
-                            0 => c.outer_flick_launch = !c.outer_flick_launch,
-                            1 => c.floating_button = !c.floating_button,
-                            2 => c.hide_on_overlap = !c.hide_on_overlap,
-                            _ => c.hide_in_fullscreen = !c.hide_in_fullscreen,
-                        }
-                    }
-                    this.send_tool_config("radial-config", cx);
-                    cx.notify();
-                },
-            ));
-        }
-        kids.push(Self::desk_caption(&p, "FLOATING EDGE"));
-        let mut edge_row: Vec<AnyElement> = Vec::new();
-        for (id, label) in [("right", "Right"), ("left", "Left"), ("bottom-right", crate::i18n::t("Bottom R")), ("top-right", crate::i18n::t("Top R"))] {
-            let id_s = id.to_string();
-            let on = cfg.floating_edge == id_s;
-            edge_row.push(
-                div()
-                    .id(format!("{}-{}", "desk-rad-edge", id_s))
-                    .flex_1()
-                    .h(px(28.))
-                    .px_2()
-                    .rounded(px(4.))
-                    .border_1()
-                    .border_color(hsla(0., 0., 0., 0.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .text_sm()
-                    .cursor_pointer()
-                    .focus_visible(|sf| sf.border_color(Hsla { a: 0.85, ..p.accent }))
-                    .when(on, |d| d.bg(p.accent).shadow_sm().font_weight(gpui::FontWeight::MEDIUM).text_color(p.accent_text))
-                    .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)).active(|s| s.bg(p.pressed)))
-                    .child(label)
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(c) = this.radial_cfg.as_mut() { c.floating_edge = id_s.clone(); }
-                        this.send_tool_config("radial-config", cx);
-                        cx.notify();
-                    }))
-                    .into_any_element(),
-            );
-        }
-        kids.push(h_flex().w_full().gap_1().children(edge_row).into_any_element());
-        kids.push(Self::desk_caption(&p, "HOTKEY"));
-        kids.push(
-            div()
-                .text_xs()
-                .text_color(muted)
-                .child(if cfg.hotkey.is_empty() { crate::i18n::t("none").to_string() } else { cfg.hotkey.clone() })
-                .into_any_element(),
-        );
-        kids.push(Self::desk_caption(&p, "ITEMS"));
-        let mut item_rows: Vec<AnyElement> = Vec::new();
-        for (i, item) in cfg.items.iter().enumerate() {
-            let on = self.radial_sel == Some(i);
-            let label = item.label.clone();
-            let id_txt = item.id.clone();
-            item_rows.push(
-                h_flex()
-                    .id(format!("{}-{}", "desk-rad-item", i))
-                    .w_full()
-                    .h(px(26.))
-                    .px_2()
-                    .gap_2()
-                    .rounded(px(6.))
-                    .border_1()
-                    .border_color(p.divider)
-                    .bg(if on { p.selection } else { p.tile_bg })
-                    .items_center()
-                    .justify_between()
-                    .text_sm()
-                    .child(crate::i18n::tf("{name} · {id}", &[("name", crate::i18n::t(&label).to_string()), ("id", id_txt)]))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                        this.radial_sel = Some(i);
-                        if let Some(it) = this.radial_cfg.as_ref().and_then(|c| c.items.get(i).cloned()) {
-                            this.radial_label_state.update(cx, |st, cx| st.set_value(&it.label, window, cx));
-                            this.radial_target_state.update(cx, |st, cx| st.set_value(&it.target, window, cx));
-                            this.radial_args_state.update(cx, |st, cx| st.set_value(&it.args, window, cx));
-                        }
-                        cx.notify();
-                    }))
-                    .into_any_element(),
-            );
-        }
-        if item_rows.is_empty() {
-            item_rows.push(div().text_xs().text_color(muted).child(crate::i18n::t("No items yet. Add one below.")).into_any_element());
-        }
-        kids.push(v_flex().w_full().gap_1().children(item_rows).into_any_element());
-        // Editor fields for the selected item (Enter commits into the cfg + sends).
-        let field = |id: &str, state: &Entity<InputState>| {
-            div()
-                .flex_1()
-                .h(px(28.))
-                .px_2()
-                .rounded(px(6.))
-                .border_1()
-                .border_color(p.divider)
-                .bg(p.tile_bg)
-                .flex()
-                .items_center()
-                // Keep presses inside the field here: the root's click-away
-                // commit runs on presses that bubble up outside any field.
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(div().id(id.to_string()).flex_1().child(Input::new(state).appearance(false).px_0()))
-                .into_any_element()
-        };
-        kids.push(Self::desk_caption(&p, crate::i18n::t("SELECTED ITEM · ENTER TO SAVE")));
-        kids.push(h_flex().w_full().gap_1().child(field("desk-rad-f-label", &self.radial_label_state)).child(field("desk-rad-f-target", &self.radial_target_state)).into_any_element());
-        kids.push(field("desk-rad-f-args", &self.radial_args_state));
-        kids.push(
-            h_flex()
-                .w_full()
-                .gap_1()
-                .children([
-                    Button::new("desk-rad-add")
-                        .label(crate::i18n::t("Add item"))
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            if let Some(c) = this.radial_cfg.as_mut() {
-                                let n = c.items.len() + 1;
-                                c.items.push(litewall_core::radial::RadialItem::new(
-                                    &format!("item{n}"),
-                                    &crate::i18n::tf("Item {n}", &[("n", format!("{}", n))]),
-                                    "action:thispc",
-                                    "",
-                                    "action",
-                                ));
-                                this.radial_sel = Some(c.items.len() - 1);
-                            }
-                            this.send_tool_config("radial-config", cx);
-                            cx.notify();
-                        }))
-                        .into_any_element(),
-                    Button::new("desk-rad-del")
-                        .label(crate::i18n::t("Delete item"))
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            if let (Some(sel), Some(c)) = (this.radial_sel, this.radial_cfg.as_mut()) {
-                                if sel < c.items.len() {
-                                    c.items.remove(sel);
-                                }
-                                this.radial_sel = (!c.items.is_empty()).then_some(c.items.len().saturating_sub(1));
-                            }
-                            this.send_tool_config("radial-config", cx);
-                            cx.notify();
-                        }))
-                        .into_any_element(),
-                    Button::new("desk-rad-open")
-                        .label(crate::i18n::t("Open wheel"))
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            this.send_tool_config("radial-open", cx);
-                            cx.notify();
-                        }))
-                        .into_any_element(),
-                ])
-                .into_any_element(),
-        );
-        v_flex().w_full().gap_2().children(kids).into_any_element()
-    }
-
-    pub(crate) fn render_desktop(&self, sc: &layout::Scene, cx: &mut Context<Self>) -> AnyElement {
+    pub(crate) fn render_desktop(&self, _sc: &layout::Scene, cx: &mut Context<Self>) -> AnyElement {
         let p = self.p;
         let border = p.divider;
 
@@ -898,40 +610,10 @@ impl Studio {
             )
             .into_any_element();
 
-        let right_pane = div()
-            .relative()
-            .w(px(sc.right.w))
-            .flex_none()
-            .h_full()
-            .min_h_0()
-            .rounded(px(10.))
-            .border_1()
-            .border_color(border)
-            .bg(p.content_bg)
-            .child(
-                v_flex()
-                    .id("radial-body")
-                    .size_full()
-                    .overflow_y_scroll()
-                    .track_scroll(&self.rotation_scroll)
-                    .px_4()
-                    .py_3()
-                    .gap_2()
-                    .child(self.desk_radial_body(cx)),
-            )
-            .child(
-                Scrollbar::vertical(&self.rotation_scroll)
-                    .id("radial-scrollbar")
-                    .mode(ScrollbarMode::Scrolling),
-            )
-            .into_any_element();
-
         h_flex()
             .w_full()
             .h_full()
-            .gap(px(12.))
             .child(left_pane)
-            .child(right_pane)
             .into_any_element()
     }
 }
