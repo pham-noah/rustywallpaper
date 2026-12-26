@@ -263,6 +263,7 @@ pub(crate) struct ReadResult {
 pub(crate) struct CallbackShared {
     pub(crate) state: Mutex<CallbackState>,
     pub(crate) available: Event,
+    /// Stays set: the owner's wait wakes on it, and the check that closes the reader comes after.
     pub(crate) flushed: Event,
 }
 
@@ -275,7 +276,7 @@ impl CallbackShared {
                 closing: false,
             }),
             available: Event::new(false, false)?,
-            flushed: Event::new(false, false)?,
+            flushed: Event::new(true, false)?,
         }))
     }
 
@@ -1978,7 +1979,7 @@ impl MediaOwner {
                 PresenterIdentity::default(),
             )?;
             for domain in &self.domains {
-                if domain.producer.source.flushing {
+                if domain.producer.source.flushing && !domain.quarantined {
                     let mut key = PresenterIdentity::default();
                     key.adapter = domain.lease.device;
                     if let Some(callback) = &domain.producer.source.callback {
