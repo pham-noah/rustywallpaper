@@ -1516,6 +1516,16 @@ fn yuv_color_space(format: &VideoFormat) -> DXGI_COLOR_SPACE_TYPE {
     }
 }
 
+/// An uploaded BGRA picture, as the `staging_*` fields of the presenter hold it.
+#[derive(Default)]
+struct Staging {
+    tex: Option<ID3D11Texture2D>,
+    srv: Option<ID3D11ShaderResourceView>,
+    input_view: Option<ID3D11VideoProcessorInputView>,
+    size: (u32, u32),
+    dynamic: bool,
+}
+
 pub struct VideoPresenter {
     pub domain: Arc<AdapterDomain>,
     pub window: HWND,
@@ -1547,6 +1557,8 @@ pub struct VideoPresenter {
     pub staging_input_view: Option<ID3D11VideoProcessorInputView>,
     pub staging_size: (u32, u32),
     staging_dynamic: bool,
+    /// The staging of the outgoing side of a transition, see `swap_outgoing_staging`.
+    outgoing_staging: Staging,
     sw_nv12_y_tex: Option<ID3D11Texture2D>,
     sw_nv12_y_srv: Option<ID3D11ShaderResourceView>,
     sw_nv12_uv_tex: Option<ID3D11Texture2D>,
@@ -1636,6 +1648,7 @@ impl VideoPresenter {
             staging_input_view: None,
             staging_size: (0, 0),
             staging_dynamic: false,
+            outgoing_staging: Staging::default(),
             sw_nv12_y_tex: None,
             sw_nv12_y_srv: None,
             sw_nv12_uv_tex: None,
@@ -1705,6 +1718,7 @@ impl VideoPresenter {
         self.transition_prev_srv = None;
         self.transition_prev_tex = None;
         self.transition_prev_rtv = None;
+        self.outgoing_staging = Staging::default();
         self.transition_start_ticks = None;
         self.transition_duration_ticks = 0;
         self.transition_alpha = 1.0;
@@ -2057,6 +2071,18 @@ impl VideoPresenter {
         }
     }
 
+    /// Gives the draws of the outgoing side their own staging texture. A new still is uploaded
+    /// once and then drawn from the staging texture at every step of the reveal, so a frame of
+    /// the old GIF left there would be shown in its place, also after the reveal.
+    fn swap_outgoing_staging(&mut self) {
+        let other = &mut self.outgoing_staging;
+        std::mem::swap(&mut self.staging_tex, &mut other.tex);
+        std::mem::swap(&mut self.staging_srv, &mut other.srv);
+        std::mem::swap(&mut self.staging_input_view, &mut other.input_view);
+        std::mem::swap(&mut self.staging_size, &mut other.size);
+        std::mem::swap(&mut self.staging_dynamic, &mut other.dynamic);
+    }
+
     /// Renders `sample` into the outgoing (prev) texture so the unrevealed side of the
     /// reveal keeps playing instead of showing the still snapshot taken at swap time.
     /// `old_w`/`old_h` are the outgoing format size; the draw fits the sample into the
@@ -2102,7 +2128,9 @@ impl VideoPresenter {
         // show the sample itself, so neutralize the transition blend for this draw.
         self.transition_alpha = 1.0;
         self.last_visual = VisualSettings::default();
+        self.swap_outgoing_staging();
         let render = self.render_sample(sample, frame, old_is_bgra, old_is_sw_nv12, old_w, old_h);
+        self.swap_outgoing_staging();
         let ctx = self.domain.context.clone();
         let result = match render {
             Ok(_query) => {
@@ -2168,7 +2196,9 @@ impl VideoPresenter {
         };
         self.transition_alpha = 1.0;
         self.last_visual = VisualSettings::default();
+        self.swap_outgoing_staging();
         let render = self.render_bgra(bgra, img_w, img_h, src_stride, frame);
+        self.swap_outgoing_staging();
         let ctx = self.domain.context.clone();
         let result = match render {
             Ok(_) => {
