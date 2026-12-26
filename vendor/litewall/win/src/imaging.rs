@@ -11,6 +11,7 @@ use windows::Win32::Graphics::Imaging::{
     CLSID_WICImagingFactory, GUID_ContainerFormatPng, GUID_WICPixelFormat32bppBGRA,
     GUID_WICPixelFormat32bppPBGRA, IWICBitmapDecoder, IWICBitmapFrameDecode, IWICBitmapSource,
     IWICFormatConverter, IWICImagingFactory, IWICMetadataQueryReader, WICBitmapCacheOnLoad,
+    WICBitmapCacheOnDemand,
     WICBitmapEncoderNoCache, WICBitmapInterpolationModeFant, WICBitmapLockWrite,
     WICBitmapTransformFlipHorizontal, WICBitmapTransformFlipVertical, WICBitmapTransformOptions,
     WICBitmapTransformRotate0, WICBitmapTransformRotate180, WICBitmapTransformRotate270,
@@ -171,7 +172,17 @@ fn orient_frame(
         unsafe { factory.CreateBitmapFlipRotator() },
         "orientation rotator",
     )?;
-    if unsafe { rotator.Initialize(&base, transform) }.is_err() {
+    // A JPEG only decodes from top to bottom. Turned without a copy in memory, it is decoded
+    // again for every row of the result, which takes minutes for a photo from a phone.
+    let decoded = if width <= 16384 && height <= 16384 {
+        unsafe { factory.CreateBitmapFromSource(&base, WICBitmapCacheOnDemand) }
+            .and_then(|bitmap| bitmap.cast::<IWICBitmapSource>())
+            .ok()
+    } else {
+        None
+    };
+    let whole = decoded.as_ref().unwrap_or(&base);
+    if unsafe { rotator.Initialize(whole, transform) }.is_err() {
         return Ok((base, width, height));
     }
     let mut rw = 0u32;
