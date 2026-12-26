@@ -4149,6 +4149,8 @@ impl MediaOwner {
             let _ = fanout.detach(identity);
         }
         let _ = self.dispatch.retire(identity, false);
+        // A transition still running holds the old video: nobody else lets go of it now.
+        self.release_transition_old(index);
         self.presenters[index]
             .control
             .alive
