@@ -845,9 +845,6 @@ impl Studio {
             if !n.widgets_note.is_empty() {
                 tool_rows.push(Self::perf_row(&p, crate::i18n::t("Widgets"), n.widgets_note.clone()));
             }
-            if !n.radial_note.is_empty() {
-                tool_rows.push(Self::perf_row(&p, "Radial", n.radial_note.clone()));
-            }
             if !tool_rows.is_empty() {
                 body = body
                     .child(Self::perf_group(&p, crate::i18n::t("Desktop tools"), "", tool_rows));

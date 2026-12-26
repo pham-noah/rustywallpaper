@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 use std::io::Cursor;
 
-use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player, Source};
+use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
 
 /// Wallpaper Engine `playbackmode` for a `kind=Sound` scene object.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -62,8 +62,11 @@ struct TriggerableSoundLayer {
 
 /// Manages live playback of all `kind=Sound` layers in an active scene wallpaper.
 ///
-/// Opens an OS audio output sink lazily only when at least one valid track is supplied.
+/// Opens an OS audio output sink lazily only when at least one valid track is supplied and
+/// the scene is to be heard for the first time.
 pub struct SceneSoundPlayer {
+    /// The layers of a player that started paused, until it first plays.
+    waiting: Vec<SoundLayerSpec>,
     // Keep `_sink` alive for the lifetime of `layers` (dropping `_sink` stops output).
     _sink: Option<MixerDeviceSink>,
     layers: Vec<ActiveSoundLayer>,
@@ -81,8 +84,10 @@ impl SceneSoundPlayer {
     #[must_use]
     pub fn start(specs: Vec<SoundLayerSpec>, master_volume: f32, start_paused: bool) -> Self {
         let master = master_volume.clamp(0.0, 1.0);
-        if specs.is_empty() {
+        // A muted scene needs neither the device, its thread nor decoded sounds.
+        if specs.is_empty() || start_paused {
             return Self {
+                waiting: specs,
                 _sink: None,
                 layers: Vec::new(),
                 triggerable: HashMap::new(),
@@ -97,6 +102,7 @@ impl SceneSoundPlayer {
             Err(err) => {
                 tracing::warn!(error = %err, "no audio output device available for scene sound layers");
                 return Self {
+                    waiting: Vec::new(),
                     _sink: None,
                     layers: Vec::new(),
                     triggerable: HashMap::new(),
@@ -130,22 +136,20 @@ impl SceneSoundPlayer {
 
             let player = Player::connect_new(sink_handle.mixer());
             player.set_volume(base_volume * master);
-            if start_paused {
-                player.pause();
-            }
 
             let mut appended = 0usize;
             for bytes in &spec.tracks {
-                match Decoder::new(Cursor::new(bytes.clone())) {
-                    Ok(src) => {
-                        match spec.mode {
-                            SoundPlaybackMode::Loop | SoundPlaybackMode::Random => {
-                                player.append(src.repeat_infinite());
-                            }
-                            SoundPlaybackMode::Single => {
-                                player.append(src);
-                            }
-                        }
+                let file = Cursor::new(bytes.clone());
+                let added = match spec.mode {
+                    // Decoded again each time round: `repeat_infinite` keeps the whole sound
+                    // decoded in memory, 20 MB or more for each minute of stereo.
+                    SoundPlaybackMode::Loop | SoundPlaybackMode::Random => {
+                        Decoder::new_looped(file).map(|src| player.append(src))
+                    }
+                    SoundPlaybackMode::Single => Decoder::new(file).map(|src| player.append(src)),
+                };
+                match added {
+                    Ok(()) => {
                         appended += 1;
                         // For looping single-track ambient beds, avoid queuing duplicate infinite sources.
                         if matches!(spec.mode, SoundPlaybackMode::Loop) {
@@ -180,6 +184,7 @@ impl SceneSoundPlayer {
 
         if layers.is_empty() && triggerable.is_empty() {
             return Self {
+                waiting: Vec::new(),
                 _sink: None,
                 layers,
                 triggerable,
@@ -190,6 +195,7 @@ impl SceneSoundPlayer {
         }
 
         Self {
+            waiting: Vec::new(),
             _sink: Some(sink_handle),
             layers,
             triggerable,
@@ -233,7 +239,9 @@ impl SceneSoundPlayer {
     /// Number of actively playing/ready scene sound layers (ambient + triggerable).
     #[must_use]
     pub fn active_layer_count(&self) -> usize {
-        self.layers.len() + self.triggerable.len().saturating_sub(self.layers.len())
+        self.waiting.len()
+            + self.layers.len()
+            + self.triggerable.len().saturating_sub(self.layers.len())
     }
 
     /// Pauses or resumes all scene sound layers cleanly (no-op if state is unchanged).
@@ -242,6 +250,10 @@ impl SceneSoundPlayer {
             return;
         }
         self.paused = paused;
+        if !paused && !self.waiting.is_empty() {
+            *self = Self::start(std::mem::take(&mut self.waiting), self.master_volume, false);
+            return;
+        }
         for layer in &self.layers {
             if paused {
                 layer.player.pause();
@@ -279,6 +291,7 @@ impl SceneSoundPlayer {
         for (p, _) in &self.one_shots {
             p.stop();
         }
+        self.waiting.clear();
         self.layers.clear();
         self.one_shots.clear();
         self.triggerable.clear();
@@ -289,6 +302,7 @@ impl SceneSoundPlayer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rodio::Source;
 
     fn build_minimal_wav_bytes(samples: u32) -> Vec<u8> {
         let data_len = samples * 2;
@@ -332,11 +346,26 @@ mod tests {
             start_silent: true,
         };
         let mut player = SceneSoundPlayer::start(vec![spec, sfx], 0.0, true);
+        assert!(player._sink.is_none() && player.active_layer_count() == 2);
         player.set_master_volume(0.25);
         player.set_paused(false);
+        assert!(player.waiting.is_empty() && player.master_volume == 0.25);
         player.trigger_layer("jump");
         player.set_paused(true);
         player.stop();
         assert_eq!(player.active_layer_count(), 0);
+    }
+
+    #[test]
+    fn a_looped_sound_repeats_without_a_gap() {
+        let mut wav = build_minimal_wav_bytes(4410);
+        for (index, sample) in wav[44..].chunks_exact_mut(2).enumerate() {
+            sample.copy_from_slice(&((index * 7 % 20_000) as i16).to_le_bytes());
+        }
+        let looped = Decoder::new_looped(Cursor::new(wav.clone())).unwrap();
+        let buffered = Decoder::new(Cursor::new(wav)).unwrap().repeat_infinite();
+        assert_eq!(looped.channels(), buffered.channels());
+        assert_eq!(looped.sample_rate(), buffered.sample_rate());
+        assert!(looped.zip(buffered).take(15_000).all(|(a, b)| a == b));
     }
 }

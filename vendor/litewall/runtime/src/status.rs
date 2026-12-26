@@ -26,7 +26,6 @@ use litewall_core::policy::{
     LOCKED, PAUSED, REMOTE, SAVER, STOPPING, SUSPENDING,
 };
 use litewall_core::presenters::{OutputIdentity, OutputRecord};
-use litewall_core::radial::{parse_trigger_binding, RadialSettings};
 use litewall_core::resource_gate::ResourceGate;
 use litewall_core::session_gate::SessionGate;
 use litewall_core::settings::{auto_switch_signature, sync_global_behavior};
@@ -53,7 +52,6 @@ use litewall_win::handles::OwnedHandle;
 use litewall_win::hotkeys::{GlobalHotkeys, HotkeyAction, WM_HOTKEY_MSG};
 use litewall_win::ipc::PipeServer;
 use litewall_win::qos::{QosMode, ThreadQos};
-use litewall_win::radial::RadialOverlay;
 use litewall_win::session::{
     is_remote_session, local_hour_minute, power_snapshot, read_session, system_uses_light_theme,
 };
@@ -63,7 +61,6 @@ use litewall_win::taskbar::{TapStatus, TaskbarController};
 use litewall_win::taskbar_hud::{HudTaskbarContext, TaskbarHudController};
 use litewall_win::telemetry::SystemTelemetry;
 use litewall_win::tray::{Action as TrayAction, RuntimeTray, TRAY_CALLBACK};
-use litewall_win::trigger::{GlobalMouseTrigger, WM_RADIAL_MOUSE_TRIGGER};
 use litewall_win::widgets::DesktopWidgetsController;
 use litewall_win::{fileio, imaging, paths, strings, wallpaper};
 use std::collections::{BTreeMap, VecDeque};
@@ -559,7 +556,6 @@ impl Controller {
         value.set("taskbar_hud", self.taskbar_hud.status_json());
         value.set("widgets", self.widgets.status_json());
         value.set("start_menu", self.start_menu.status_json());
-        value.set("radial", self.radial.status_json());
         let mut adaptive = Json::object();
         adaptive
             .set("tier", self.adaptive_tier.as_str())
@@ -649,9 +645,6 @@ impl Controller {
                 self.drain_inbox();
                 input_pending = false;
             }
-            if self.radial.service() {
-                let _ = self.open_ui();
-            }
             if self.taskbar_dirty
                 || self.taskbar_dirty_at.is_some_and(|at| Instant::now() >= at)
             {
@@ -660,13 +653,6 @@ impl Controller {
             }
             if self.start_menu_dirty {
                 self.sync_start_menu();
-            }
-            if self.radial_vis_dirty
-                || self
-                    .radial_vis_dirty_at
-                    .is_some_and(|at| Instant::now() >= at)
-            {
-                self.sync_radial_visibility();
             }
             if self.taskbar_hud_settings.enabled && self.taskbar_settings.enabled {
                 let metrics_seq = self.taskbar.live_bar_bounds().0;
@@ -799,9 +785,6 @@ impl Controller {
             if let Some(soft_at) = self.soft_memory_recheck_at {
                 deadline = Some(deadline.map_or(soft_at, |value| value.min(soft_at)));
             }
-            if let Some(radial_due) = self.radial.next_frame_deadline() {
-                deadline = Some(deadline.map_or(radial_due, |value| value.min(radial_due)));
-            }
             if let Some(web_due) = self.web_deadline() {
                 deadline = Some(deadline.map_or(web_due, |value| value.min(web_due)));
             }
@@ -810,23 +793,6 @@ impl Controller {
             }
             if let Some(vis_at) = self.visibility_dirty_at {
                 deadline = Some(deadline.map_or(vis_at, |value| value.min(vis_at)));
-            }
-            if let Some(rad_at) = self.radial_vis_dirty_at {
-                deadline = Some(deadline.map_or(rad_at, |value| value.min(rad_at)));
-            }
-            if self.radial_settings.enabled && self.radial.is_suppressed_by_fullscreen() {
-                let fs_poll = self
-                    .radial_last_vis_eval
-                    .unwrap_or_else(Instant::now)
-                    + Duration::from_millis(250);
-                if Instant::now() >= fs_poll {
-                    self.radial_vis_dirty = true;
-                } else {
-                    deadline = Some(deadline.map_or(fs_poll, |value| value.min(fs_poll)));
-                }
-            }
-            if self.radial_vis_dirty {
-                deadline = Some(Instant::now());
             }
             let tap_fast_ms = if self.boot_boost_until.is_some() {
                 20
@@ -1072,7 +1038,6 @@ impl Controller {
         self.widgets.restore();
         self.taskbar.restore();
         self.start_menu.restore();
-        self.radial.destroy();
         self.state = "stopped".into();
         self.persist_status();
         Ok(0)
@@ -1289,13 +1254,6 @@ impl Controller {
                     self.handle_hotkey_action(action);
                 }
             }
-            QueuedMsg::RadialMouseTrigger => {
-                if !self.radial_capturing && self.radial_settings.enabled {
-                    let own_pid = unsafe { GetCurrentProcessId() };
-                    self.radial
-                        .toggle_at_cursor_checked(own_pid, exclusive_d3d_fullscreen_active());
-                }
-            }
             QueuedMsg::ThemeChanged => {
                 if self.taskbar_settings.enabled {
                     self.taskbar.reset_tap_retries();
@@ -1424,9 +1382,6 @@ impl Controller {
                     self.widgets.invalidate_hardware_caches();
                     self.widgets_dirty = true;
                 }
-                if self.radial_settings.enabled {
-                    self.radial_vis_dirty = true;
-                }
                 self.publish_policy(false);
                 if let Some(media) = &self.media {
                     media.presentation_changed();
@@ -1445,12 +1400,6 @@ impl Controller {
                     self.start_menu.mark_force_reapply();
                     self.start_menu_recheck_until = Some(Instant::now() + Duration::from_secs(15));
                     self.start_menu_dirty = true;
-                }
-                if self.radial_settings.enabled && self.radial_settings.floating_button {
-                    self.radial.refresh_trigger_geometry();
-                }
-                if self.radial_settings.enabled {
-                    self.radial_vis_dirty = true;
                 }
                 if self.taskbar_hud_settings.enabled {
                     self.taskbar_hud_dirty = true;
@@ -1558,9 +1507,7 @@ impl Controller {
             x if x == TrayAction::OpenUpdate as u32 => {
                 self.open_update_url();
             }
-            x if x == TrayAction::OpenWheel as u32 => {
-                self.radial.open_at_cursor();
-            }
+            x if x == TrayAction::OpenWheel as u32 => {}
             x if x == TrayAction::ToggleTaskbar as u32 => {
                 self.taskbar_settings.enabled = !self.taskbar_settings.enabled;
                 let _ = fileio::write_json(

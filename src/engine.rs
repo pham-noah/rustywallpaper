@@ -75,11 +75,10 @@ fn command_for(args: &[&str]) -> Option<litewall_core::config::Command> {
         "--register-startup" => cmd.verb = "register-startup".into(),
         "--unregister-startup" => cmd.verb = "unregister-startup".into(),
         "--query-startup" => cmd.verb = "query-startup".into(),
-        // Desktop-tool payload verbs (taskbar / HUD / start menu / radial / widgets):
+        // Desktop-tool payload verbs (taskbar / HUD / start menu / widgets):
         // the payload document rides a file, exactly like `--settings-file`.
         "--taskbar-config" | "--taskbar-restore" | "--taskbar-hud-config"
         | "--taskbar-hud-restore" | "--start-menu-config" | "--start-menu-restore"
-        | "--radial-config" | "--radial-open" | "--radial-close" | "--radial-toggle"
         | "--widgets-config" | "--widgets-restore"
         | "--web-properties" | "--web-directories" | "--scene-properties" => {
             cmd.verb = args[0].trim_start_matches('-').to_string();
@@ -202,10 +201,6 @@ pub fn call(args: &[&str]) -> Result<Value, String> {
             | "--taskbar-hud-restore"
             | "--start-menu-config"
             | "--start-menu-restore"
-            | "--radial-config"
-            | "--radial-open"
-            | "--radial-close"
-            | "--radial-toggle"
             | "--widgets-config"
             | "--widgets-restore"
     );
@@ -290,7 +285,7 @@ pub struct Now {
     /// on a specific monitor (x/y are virtual-desktop px in the engine).
     pub monitors: Vec<(String, u32, u32, bool, i32, i32)>,
     /// Full status payload (live stats page): lifetime counters, memory
-    /// attribution, adaptive governor, taskbar/HUD/widgets/start-menu/radial
+    /// attribution, adaptive governor, taskbar/HUD/widgets/start-menu
     /// status blocks and the live HUD sample. Kept whole so new engine
     /// fields show up without a studio rebuild.
     pub raw: Value,
@@ -303,8 +298,6 @@ pub struct Now {
     pub widgets_note: String,
     /// Start-menu status line.
     pub start_menu_note: String,
-    /// Radial status line (open/enabled/item count).
-    pub radial_note: String,
     /// Live per-monitor assignments from `configuration.assignments`
     /// (monitor name -> wallpaper path); empty when the engine runs one
     /// shared wallpaper.
@@ -324,14 +317,14 @@ impl Now {
         let Now {
             state, path, fit, paused, blocker, blocker_text, pause_reasons, presents: _, outputs,
             decoders: _, private_mb: _, uptime_s: _, error, monitors, raw: _, taskbar_note,
-            hud_note: _, widgets_note, start_menu_note, radial_note, assignments,
+            hud_note: _, widgets_note, start_menu_note, assignments,
         } = self;
         (state, path, fit, paused, blocker, blocker_text)
             == (&other.state, &other.path, &other.fit, &other.paused, &other.blocker, &other.blocker_text)
             && (pause_reasons, outputs, error, monitors, assignments)
                 == (&other.pause_reasons, &other.outputs, &other.error, &other.monitors, &other.assignments)
-            && (taskbar_note, widgets_note, start_menu_note, radial_note)
-                == (&other.taskbar_note, &other.widgets_note, &other.start_menu_note, &other.radial_note)
+            && (taskbar_note, widgets_note, start_menu_note)
+                == (&other.taskbar_note, &other.widgets_note, &other.start_menu_note)
     }
 
     pub fn status_text(&self) -> String {
@@ -421,7 +414,6 @@ pub fn status() -> Option<Now> {
         hud_note: block_note(&v, "taskbar_hud", "status_note"),
         widgets_note: widgets_note(&v),
         start_menu_note: block_note(&v, "start_menu", "status_note"),
-        radial_note: radial_note(&v),
         assignments: cfg
             .get("assignments")
             .and_then(Value::as_array)
@@ -481,20 +473,6 @@ fn widgets_note(v: &Value) -> String {
     }
 }
 
-/// Radial status line (open/enabled/item count).
-fn radial_note(v: &Value) -> String {
-    let Some(r) = v.get("radial") else { return String::new() };
-    let open = r.get("open").and_then(Value::as_bool).unwrap_or(false);
-    let enabled = r.get("enabled").and_then(Value::as_bool).unwrap_or(false);
-    let items = r.get("item_count").and_then(Value::as_u64).unwrap_or(0);
-    if open {
-        format!("Radial open · {items} items")
-    } else if enabled {
-        format!("Radial ready · {items} items")
-    } else {
-        "Radial off".to_string()
-    }
-}
 
 /// Writes a desktop-tool payload document (taskbar/widgets/…) into the state
 /// dir and returns its path — the `--payload-file` twin of `write_settings`.
