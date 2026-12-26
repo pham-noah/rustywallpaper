@@ -982,10 +982,83 @@ impl Studio {
                 },
             ))
             .into_any_element();
-        let lighten_body = v_flex()
+        let ffmpeg_line = if let Some(err) = &self.ffmpeg_error {
+            crate::i18n::tf(
+                "Could not install ffmpeg: {e}",
+                &[("e", format!("{}", err))],
+            )
+        } else {
+            crate::i18n::t("Install it for RustyWallpaper only. About 120 MB.").to_string()
+        };
+        let ffmpeg_row = h_flex()
             .w_full()
             .gap_3()
-            .child(light_switch)
+            .items_center()
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(2.))
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(p.text)
+                            .child(crate::i18n::t("Lighter copies need ffmpeg")),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(p.text_secondary)
+                            .child(ffmpeg_line),
+                    ),
+            )
+            .child(Self::card_button(
+                &p,
+                "pref-ffmpeg-install",
+                if self.ffmpeg_installing {
+                    crate::i18n::t("Installing ffmpeg…").into()
+                } else {
+                    crate::i18n::t("Install ffmpeg").into()
+                },
+                cx,
+                |this, cx| {
+                    if this.ffmpeg_installing {
+                        return;
+                    }
+                    this.ffmpeg_installing = true;
+                    this.ffmpeg_error = None;
+                    cx.notify();
+                    cx.spawn(async move |this, cx| {
+                        let result = cx
+                            .background_executor()
+                            .spawn(async { crate::ffmpeg::install() })
+                            .await;
+                        let _ = this.update(cx, |this, cx| {
+                            this.ffmpeg_installing = false;
+                            match result {
+                                Ok(_) => {
+                                    this.ffmpeg_ready = true;
+                                    this.ffmpeg_error = None;
+                                    // The probe failed while the tool was missing; try again now.
+                                    this.lighten_meta_asked.borrow_mut().clear();
+                                    this.toast(crate::i18n::t("ffmpeg is ready"), cx);
+                                }
+                                Err(e) => {
+                                    this.ffmpeg_error = Some(e);
+                                }
+                            }
+                            cx.notify();
+                        });
+                    })
+                    .detach();
+                },
+            ))
+            .into_any_element();
+        let mut lighten_body = v_flex().w_full().gap_3().child(light_switch);
+        if !self.ffmpeg_ready {
+            lighten_body = lighten_body.child(ffmpeg_row);
+        }
+        let lighten_body = lighten_body
             .child(ask_row)
             .child(preset_row)
             .child(estimate_row)

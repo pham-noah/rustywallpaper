@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 833] = [
+pub static TEXT: [&str; 839] = [
     " (primär)",
     " · Primär",
     " · aktiv",
@@ -125,6 +125,7 @@ pub static TEXT: [&str; 833] = [
     "ID kopieren",
     "Pfad kopieren",
     "Updates konnten nicht geprüft werden: {error}",
+    "ffmpeg konnte nicht installiert werden: {e}",
     "{path} konnte nicht gelesen werden: {error}",
     "{path} konnte nicht geschrieben werden: {error}",
     "Die neue leichte Kopie konnte nicht installiert werden ({}). Spielt das Hintergrundbild sie noch?",
@@ -289,7 +290,10 @@ pub static TEXT: [&str; 833] = [
     "Bilddatei- oder Ordnerpfad für die Diashow. Eingeben, dann Enter oder Klick außerhalb zum Speichern.",
     "Setup importieren",
     "{copied} Hintergrundbild{plural} importiert",
+    "ffmpeg installieren",
+    "Wird nur für RustyWallpaper installiert. Etwa 120 MB.",
     "Installiert",
+    "ffmpeg wird installiert…",
     "Interaktiver Monatskalender mit Pfeilen",
     "Sie kodiert im Hintergrund mit unter normaler Priorität auf {threads} Threads und kann eine Minute dauern. Du kannst währenddessen weiterarbeiten.",
     "JaxCore Valli Geteilter Takt",
@@ -313,6 +317,7 @@ pub static TEXT: [&str; 833] = [
     "Verkleinern",
     "Leichtere Kopien",
     "Leichtere Kopien gelten nur für Videodateien",
+    "Leichtere Kopien benötigen ffmpeg",
     "Leichtere Kopien aus. Original wird abgespielt.",
     "Leichtere Kopien an. Leichte Kopie wird abgespielt.",
     "Leichtere Kopie fehlgeschlagen",
@@ -761,6 +766,7 @@ pub static TEXT: [&str; 833] = [
     "z. B. Strg+Alt+W",
     "ffmpeg fehlgeschlagen (Exit {status})",
     "ffmpeg fehlgeschlagen (Exit {status}): {tail}",
+    "ffmpeg ist bereit",
     "ffmpeg nicht gefunden ({e}). Installiere es oder füge es zu PATH hinzu.",
     "füllen",
     "einpassen",

@@ -377,7 +377,7 @@ pub fn light_copy_is_playable(dst: &Path) -> bool {
     if !dst.is_file() {
         return false;
     }
-    let mut cmd = std::process::Command::new("ffprobe");
+    let mut cmd = std::process::Command::new(crate::ffmpeg::tool("ffprobe"));
     hide_console(&mut cmd);
     let out = cmd
         .args([
@@ -559,7 +559,7 @@ pub fn encode_light_tmp(
     // pixels; force square pixels so a light copy always plays.
     filters.push("setsar=1".into());
     let vf = filters.join(",");
-    let mut cmd = std::process::Command::new("ffmpeg");
+    let mut cmd = std::process::Command::new(crate::ffmpeg::tool("ffmpeg"));
     cmd.args([
         "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-i",
     ])
@@ -826,7 +826,7 @@ fn probe_media(path: &Path) -> MediaProbe {
         width: None,
         height: None,
     };
-    let mut cmd = std::process::Command::new("ffprobe");
+    let mut cmd = std::process::Command::new(crate::ffmpeg::tool("ffprobe"));
     cmd.args([
         "-v",
         "error",

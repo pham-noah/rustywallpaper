@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 833] = [
+pub static TEXT: [&str; 839] = [
     " (principal)",
     " · Principal",
     " · ativo",
@@ -125,6 +125,7 @@ pub static TEXT: [&str; 833] = [
     "Copiar ID",
     "Copiar caminho",
     "Não foi possível verificar atualizações: {error}",
+    "Não foi possível instalar o ffmpeg: {e}",
     "Não foi possível ler {path}: {error}",
     "Não foi possível gravar {path}: {error}",
     "Não foi possível instalar a nova cópia leve ({}). O papel de parede ainda está reproduzindo-a?",
@@ -289,7 +290,10 @@ pub static TEXT: [&str; 833] = [
     "Caminho de arquivo ou pasta de imagem para a apresentação. Digite e pressione Enter ou clique fora para salvar.",
     "Importar configuração",
     "{copied} papel{plural} importado",
+    "Instalar o ffmpeg",
+    "Fica só para o RustyWallpaper. Cerca de 120 MB.",
     "Instalado",
+    "Instalando o ffmpeg…",
     "Calendário mensal interativo com setas",
     "Ela codifica em segundo plano com prioridade abaixo do normal em {threads} threads, e pode levar um minuto. Você pode continuar trabalhando.",
     "Relógio dividido JaxCore Valli",
@@ -313,6 +317,7 @@ pub static TEXT: [&str; 833] = [
     "Aliviar",
     "Cópias leves",
     "Cópias leves são só para arquivos de vídeo",
+    "Cópias leves precisam do ffmpeg",
     "Cópias leves desligadas. Reproduzindo o original.",
     "Cópias leves ligadas. Reproduzindo a cópia leve.",
     "Falha na cópia leve",
@@ -761,6 +766,7 @@ pub static TEXT: [&str; 833] = [
     "ex. Ctrl+Alt+W",
     "ffmpeg falhou (código {status})",
     "ffmpeg falhou (código {status}): {tail}",
+    "ffmpeg pronto",
     "ffmpeg não encontrado ({e}). Instale-o ou adicione-o ao PATH.",
     "preencher",
     "ajustar",

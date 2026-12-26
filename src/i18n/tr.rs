@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 833] = [
+pub static TEXT: [&str; 839] = [
     " (birincil)",
     " · Birincil",
     " · etkin",
@@ -125,6 +125,7 @@ pub static TEXT: [&str; 833] = [
     "Kimliği kopyala",
     "Yolu kopyala",
     "Güncellemeler denetlenemedi: {error}",
+    "ffmpeg yüklenemedi: {e}",
     "{path} okunamadı: {error}",
     "{path} yazılamadı: {error}",
     "Yeni hafif kopya kurulamadı ({}). Duvar kağıdı hâlâ onu oynatıyor mu?",
@@ -289,7 +290,10 @@ pub static TEXT: [&str; 833] = [
     "Slayt gösterisi için resim dosyası ya da klasör yolu. Yaz, sonra kaydetmek için Enter'a bas ya da dışarı tıkla.",
     "Ayarı içe aktar",
     "İçe aktarıldı: {copied} duvar kağıdı",
+    "ffmpeg'i yükle",
+    "Yalnızca RustyWallpaper için yükleyin. Yaklaşık 120 MB.",
     "Yüklü",
+    "ffmpeg yükleniyor…",
     "Oklarla etkileşimli aylık takvim",
     "Arka planda normalin altında öncelikle {threads} iş parçacığında kodlar ve bir dakika sürebilir. Çalışırken çalışmaya devam edebilirsin.",
     "JaxCore Valli Bölünmüş Saat",
@@ -313,6 +317,7 @@ pub static TEXT: [&str; 833] = [
     "Hafiflet",
     "Hafif kopyalar",
     "Hafif kopyalar yalnızca video dosyaları içindir",
+    "Hafif kopyalar için ffmpeg gerekir",
     "Hafif kopyalar kapalı. Orijinal oynatılıyor.",
     "Hafif kopyalar açık. Hafif kopya oynatılıyor.",
     "Hafif kopya başarısız",
@@ -761,6 +766,7 @@ pub static TEXT: [&str; 833] = [
     "örn. Ctrl+Alt+W",
     "ffmpeg başarısız (çıkış {status})",
     "ffmpeg başarısız (çıkış {status}): {tail}",
+    "ffmpeg hazır",
     "ffmpeg bulunamadı ({e}). Kur ya da PATH'e ekle.",
     "Doldur",
     "Sığdır",

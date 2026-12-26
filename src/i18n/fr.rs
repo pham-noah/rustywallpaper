@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 833] = [
+pub static TEXT: [&str; 839] = [
     " (principal)",
     " · Principal",
     " · actif",
@@ -125,6 +125,7 @@ pub static TEXT: [&str; 833] = [
     "Copier l'ID",
     "Copier le chemin",
     "Impossible de vérifier les mises à jour : {error}",
+    "Impossible d'installer ffmpeg : {e}",
     "Impossible de lire {path} : {error}",
     "Impossible d'écrire {path} : {error}",
     "Impossible d'installer la nouvelle copie allégée ({}). Le fond la joue-t-il encore ?",
@@ -289,7 +290,10 @@ pub static TEXT: [&str; 833] = [
     "Chemin de fichier ou dossier d'images pour le diaporama. Saisissez, puis Entrée ou cliquez ailleurs pour enregistrer.",
     "Importer la configuration",
     "{copied} fond{plural} importé",
+    "Installer ffmpeg",
+    "Installé uniquement pour RustyWallpaper. Environ 120 Mo.",
     "Installé",
+    "Installation de ffmpeg…",
     "Calendrier mensuel interactif avec flèches",
     "Elle s'encode en arrière-plan à priorité inférieure à la normale sur {threads} threads, et peut prendre une minute. Vous pouvez continuer à travailler.",
     "JaxCore Valli Horloge divisée",
@@ -313,6 +317,7 @@ pub static TEXT: [&str; 833] = [
     "Alléger",
     "Copies allégées",
     "Les copies allégées ne concernent que les fichiers vidéo",
+    "Les copies allégées ont besoin de ffmpeg",
     "Copies allégées désactivées. Lecture de l'original.",
     "Copies allégées activées. Lecture de la copie allégée.",
     "Échec de la copie allégée",
@@ -761,6 +766,7 @@ pub static TEXT: [&str; 833] = [
     "ex. Ctrl+Alt+W",
     "ffmpeg a échoué (code {status})",
     "ffmpeg a échoué (code {status}) : {tail}",
+    "ffmpeg est prêt",
     "ffmpeg introuvable ({e}). Installez-le ou ajoutez-le au PATH.",
     "remplir",
     "ajuster",

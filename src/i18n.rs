@@ -21,7 +21,7 @@ mod ml;
 mod gu;
 
 /// The English strings, sorted so `t` can binary-search them.
-static KEYS: [&str; 833] = [
+static KEYS: [&str; 839] = [
     " (primary)",
     " · Primary",
     " · live",
@@ -146,6 +146,7 @@ static KEYS: [&str; 833] = [
     "Copy ID",
     "Copy path",
     "Could not check for updates: {error}",
+    "Could not install ffmpeg: {e}",
     "Could not read {path}: {error}",
     "Could not write {path}: {error}",
     "Couldn't install the new light copy ({}). Is the wallpaper still playing it?",
@@ -310,7 +311,10 @@ static KEYS: [&str; 833] = [
     "Image file or folder path for the slide show. Type, then press Enter or click away to save.",
     "Import setup",
     "Imported {copied} wallpaper{plural}",
+    "Install ffmpeg",
+    "Install it for RustyWallpaper only. About 120 MB.",
     "Installed",
+    "Installing ffmpeg…",
     "Interactive monthly calendar with arrows",
     "It encodes in the background at below normal priority on {threads} threads, and can take a minute. You can keep working while it runs.",
     "JaxCore Valli Split Clock",
@@ -334,6 +338,7 @@ static KEYS: [&str; 833] = [
     "Lighten",
     "Lighter copies",
     "Lighter copies are for video files only",
+    "Lighter copies need ffmpeg",
     "Lighter copies off. Playing the original.",
     "Lighter copies on. Playing the light copy.",
     "Lighter copy failed",
@@ -782,6 +787,7 @@ static KEYS: [&str; 833] = [
     "e.g. Ctrl+Alt+W",
     "ffmpeg failed (exit {status})",
     "ffmpeg failed (exit {status}): {tail}",
+    "ffmpeg is ready",
     "ffmpeg not found ({e}). Install it, or add it to PATH.",
     "fill",
     "fit",

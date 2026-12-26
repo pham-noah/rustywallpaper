@@ -13,6 +13,7 @@ mod app_icon;
 mod brand;
 mod diagnostics;
 mod engine;
+mod ffmpeg;
 #[allow(dead_code)]
 mod fit;
 mod glass;
@@ -456,6 +457,12 @@ pub(crate) struct Studio {
     /// Per-wallpaper props loaded: the speed/visual sliders need a Window
     /// to be re-pointed, so the render pass drains this flag.
     pub(crate) props_slider_sync: bool,
+    /// Preferences > Lighter copies: ffmpeg was installed for the app (or found on PATH).
+    pub(crate) ffmpeg_ready: bool,
+    /// An ffmpeg install is running on the background executor.
+    pub(crate) ffmpeg_installing: bool,
+    /// Why the last ffmpeg install failed; cleared on the next try.
+    pub(crate) ffmpeg_error: Option<String>,
     pub(crate) update_checking: bool,
     /// Last update check result (None = not checked this session).
     pub(crate) update_result: Option<crate::updater::UpdateCheck>,
@@ -1424,6 +1431,9 @@ impl Studio {
             wp_props_seen: None,
             props_slider_sync: false,
             window_bounds_gen: 0,
+            ffmpeg_ready: crate::ffmpeg::available(),
+            ffmpeg_installing: false,
+            ffmpeg_error: None,
             update_checking: false,
             update_result: None,
             palette_open: false,

@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 833] = [
+pub static TEXT: [&str; 839] = [
     " （基本的）",
     " · 主螢幕",
     " · 生效中",
@@ -125,6 +125,7 @@ pub static TEXT: [&str; 833] = [
     "複製 ID",
     "複製路徑",
     "無法檢查更新：{error}",
+    "無法安裝 ffmpeg：{e}",
     "無法讀取{path}：{error}",
     "無法寫入{path}：{error}",
     "無法安裝新的輕型副本 ({})。壁紙仍在播放它嗎？",
@@ -289,7 +290,10 @@ pub static TEXT: [&str; 833] = [
     "幻燈片放映的影像檔案或資料夾路徑。鍵入，然後按 Enter 或按一下儲存。",
     "導入設定",
     "匯入{copied}壁紙{plural}",
+    "安裝 ffmpeg",
+    "僅為 RustyWallpaper 安裝。約 120 MB。",
     "已安裝",
+    "正在安裝 ffmpeg…",
     "帶箭頭的互動式月曆",
     "它在 {threads} 執行緒上以低於正常優先權的後台編碼，可能需要一分鐘時間。您可以在它運行時繼續工作。",
     "JaxCore Valli 分離式時鐘",
@@ -313,6 +317,7 @@ pub static TEXT: [&str; 833] = [
     "製作較輕的副本",
     "較輕的副本",
     "較輕的副本僅適用於視訊文件",
+    "較輕的副本需要 ffmpeg",
     "打火機複製下來。玩的是原版。",
     "打火機複印打開。播放光副本。",
     "較輕的複製失敗",
@@ -761,6 +766,7 @@ pub static TEXT: [&str; 833] = [
     "例如Ctrl+Alt+W",
     "ffmpeg失敗（退出{status}）",
     "ffmpeg 失敗（退出 {status}）：{tail}",
+    "ffmpeg 已就緒",
     "找不到 ffmpeg ({e})。安裝它，或將其添加到 PATH。",
     "填滿",
     "符合",

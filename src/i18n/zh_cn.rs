@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 833] = [
+pub static TEXT: [&str; 839] = [
     " （基本的）",
     " · 主显示器",
     " · 生效中",
@@ -125,6 +125,7 @@ pub static TEXT: [&str; 833] = [
     "复制身份证件",
     "复制路径",
     "无法检查更新：{error}",
+    "无法安装 ffmpeg：{e}",
     "无法读取 {path}：{error}",
     "无法写入 {path}：{error}",
     "无法安装新的轻型副本 ({})。壁纸还在播放它吗？",
@@ -289,7 +290,10 @@ pub static TEXT: [&str; 833] = [
     "幻灯片放映的图像文件或文件夹路径。键入，然后按 Enter 或单击保存。",
     "导入设置",
     "导入{copied}壁纸{plural}",
+    "安装 ffmpeg",
+    "仅为 RustyWallpaper 安装。约 120 MB。",
     "已安装",
+    "正在安装 ffmpeg…",
     "带箭头的交互式月历",
     "它在 {threads} 线程上以低于正常优先级的后台编码，可能需要一分钟时间。您可以在它运行时继续工作。",
     "JaxCore Valli 分体时钟",
@@ -313,6 +317,7 @@ pub static TEXT: [&str; 833] = [
     "制作较轻的副本",
     "较轻的副本",
     "较轻的副本仅适用于视频文件",
+    "较轻的副本需要 ffmpeg",
     "打火机复制下来。玩的是原版。",
     "打火机复印打开。播放光副本。",
     "较轻的复制失败",
@@ -761,6 +766,7 @@ pub static TEXT: [&str; 833] = [
     "例如Ctrl+Alt+W",
     "ffmpeg失败（退出{status}）",
     "ffmpeg 失败（退出 {status}）：{tail}",
+    "ffmpeg 已就绪",
     "找不到 ffmpeg ({e})。安装它，或将其添加到 PATH。",
     "填充",
     "适应",
