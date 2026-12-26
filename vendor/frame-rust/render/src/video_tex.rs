@@ -1323,7 +1323,8 @@ pub(crate) fn copy_nv12_contiguous(
     let uv_h = height.div_ceil(2) as usize;
     let p = stride.unsigned_abs().max(width) as usize;
     let y_plane_bytes = p.saturating_mul(h);
-    let total_needed = y_plane_bytes.saturating_add(p.saturating_mul(uv_h));
+    // A colour row of an odd width is one byte longer than its brightness row.
+    let total_needed = y_plane_bytes.saturating_add(p.max(uv_w_bytes).saturating_mul(uv_h));
     if src.len() < total_needed || dst_y.len() < w * h || dst_uv.len() < uv_w_bytes * uv_h {
         return false;
     }
@@ -1419,6 +1420,17 @@ mod tests {
         let mut uv = vec![0u8; 4];
         assert!(copy_nv12_contiguous(&src, 4, 2, 8, &mut y, &mut uv));
         assert_eq!(y, vec![10, 20, 30, 40, 50, 60, 70, 80]);
+        assert_eq!(uv, vec![100, 150, 110, 160]);
+    }
+
+    #[test]
+    fn an_odd_width_needs_a_whole_last_colour_row() {
+        // three pixels wide: rows of three brightness bytes, then rows of two colour pairs
+        let src = [10, 20, 30, 40, 50, 60, 100, 150, 110, 160];
+        let mut y = vec![0u8; 6];
+        let mut uv = vec![0u8; 4];
+        assert!(!copy_nv12_contiguous(&src[..9], 3, 2, 3, &mut y, &mut uv));
+        assert!(copy_nv12_contiguous(&src, 3, 2, 3, &mut y, &mut uv));
         assert_eq!(uv, vec![100, 150, 110, 160]);
     }
 
