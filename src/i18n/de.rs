@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " (primär)",
     " · Primär",
     " · aktiv",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "Animationen: System",
     "Animationen: {name}",
     "Vertikales Anime-Kanji-Banner",
+    "App icon",
+    "App icon updated",
     "Darstellung",
     "Gilt sofort.",
     "Anwenden",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "Jetzt prüfen",
     "Prüfen…",
     "Wiedergabeliste wählen",
+    "Choose image…",
     "Filmisch",
     "Kreis",
     "Stadt {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "Der Workshop konnte nicht geladen werden: {error}",
     "Der Store konnte nicht geladen werden: {error}",
     "{path} konnte nicht gelesen werden: {error}",
+    "Could not save that image",
     "{path} konnte nicht geschrieben werden: {error}",
     "Die neue leichte Kopie konnte nicht installiert werden ({}). Spielt das Hintergrundbild sie noch?",
     "Steam ist nicht erreichbar. Versuche es später noch einmal, wenn du online bist.",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "Auf dem Desktop anzeigen",
     "Nur anzeigen:",
     "Technische Details anzeigen",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "In der Widget-Liste angezeigt. Eingeben, dann Enter oder Klick außerhalb zum Speichern.",
     "Zeigt öffentliche Workshop-Tags, Ersteller sowie Update- und Entfernungsstatus für Einträge, die bereits auf diesem PC sind. Nichts wird heruntergeladen.",
     "Zeigt die Hintergrundbilder aus deiner Wallpaper-Engine-Bibliothek (Steam Workshop und deine WE-Projekte) an ihrem Ort in der Bibliothek.",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "Bibliotheksordner verwenden",
     "Leichtere Kopie verwenden",
     "Stattdessen Original verwenden",
+    "Use the built-in icon",
     "Dasselbe Hintergrundbild für den Windows-Sperrbildschirm verwenden.",
     "{preset} verwenden · {blurb}",
+    "Using your own image",
     "Version {current} ist die neueste auf dem Kanal.",
     "Version {latest} ist verfügbar (diese Version ist {current}). {notes}",
     "Version {latest} ist verfügbar. Diese Version ist {current}.",

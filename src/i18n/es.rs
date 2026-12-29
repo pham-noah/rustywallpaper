@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " (principal)",
     " · Principal",
     " · activo",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "Animaciones: Sistema",
     "Animaciones: {name}",
     "Banner Kanji vertical de anime",
+    "App icon",
+    "App icon updated",
     "Apariencia",
     "Se aplica al instante.",
     "Aplicar",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "Comprobar ahora",
     "Comprobando…",
     "Elegir una lista de reproducción",
+    "Choose image…",
     "Cinemático",
     "Círculo",
     "Ciudad {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "No se pudo cargar el Taller: {error}",
     "No se pudo cargar la tienda: {error}",
     "No se pudo leer {path}: {error}",
+    "Could not save that image",
     "No se pudo escribir {path}: {error}",
     "No se pudo instalar la nueva copia ligera ({}). ¿El fondo aún la está reproduciendo?",
     "No se pudo conectar con Steam. Inténtalo de nuevo cuando estés en línea.",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "Mostrar en el escritorio",
     "Mostrar solo:",
     "Mostrar detalles técnicos",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "Mostrado en la lista de widgets. Escribe y pulsa Intro o haz clic fuera para guardar.",
     "Muestra las etiquetas públicas del Workshop, el creador y el estado de actualización y eliminación de los elementos que ya están en este PC. No se descarga nada.",
     "Muestra los fondos de tu biblioteca de Wallpaper Engine (Steam Workshop y tus proyectos de WE) en la biblioteca, sin moverlos.",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "Usar carpeta de la biblioteca",
     "Usar copia ligera",
     "Usar el original",
+    "Use the built-in icon",
     "Usa el mismo fondo en la pantalla de bloqueo de Windows.",
     "Usar {preset} · {blurb}",
+    "Using your own image",
     "La versión {current} es la última del canal.",
     "La versión {latest} ya está disponible (esta compilación es {current}). {notes}",
     "La versión {latest} ya está disponible. Esta compilación es {current}.",

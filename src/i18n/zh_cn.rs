@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     "（主显示器）",
     " · 主显示器",
     " · 生效中",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "动画：跟随系统",
     "动画：{name}",
     "动漫竖排汉字横幅",
+    "App icon",
+    "App icon updated",
     "外观",
     "立即生效。",
     "应用",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "立即检查",
     "正在检查…",
     "选择播放列表",
+    "Choose image…",
     "电影感",
     "圆形扩散",
     "城市 {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "加载创意工坊失败：{error}",
     "加载商店失败：{error}",
     "读取 {path} 失败：{error}",
+    "Could not save that image",
     "写入 {path} 失败：{error}",
     "无法应用新的压缩副本（{}），该壁纸是否仍在播放中？",
     "无法连接 Steam，请联网后重试。",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "在桌面上显示",
     "仅显示：",
     "显示技术细节",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "显示在小组件列表中的名称。输入后按回车或点击空白处保存。",
     "为本机已有的壁纸获取公开创意工坊标签、作者、更新与下架状态，不会下载任何文件。",
     "在壁纸库中原位显示你的 Wallpaper Engine 库（包括 Steam 创意工坊与本地 WE 项目）。",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "使用壁纸库文件夹",
     "使用压缩副本",
     "改用原文件",
+    "Use the built-in icon",
     "同时将当前壁纸设为 Windows 锁屏壁纸。",
     "使用 {preset} · {blurb}",
+    "Using your own image",
     "当前 {current} 已是该通道最新版本。",
     "新版本 {latest} 已发布（当前为 {current}）。{notes}",
     "新版本 {latest} 已发布，当前为 {current}。",

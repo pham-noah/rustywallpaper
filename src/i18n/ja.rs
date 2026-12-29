@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " （主要な）",
     " ・ 主要な",
     " ・有効",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "アニメーション: システム",
     "アニメーション: {name}",
     "アニメ縦型漢字バナー",
+    "App icon",
+    "App icon updated",
     "外観",
     "すぐに適用されます。",
     "適用",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "今すぐチェック",
     "チェック中…",
     "プレイリストを選択してください",
+    "Choose image…",
     "映画のようなトランジション",
     "サークル公開",
     "都市 {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "ワークショップを読み込めませんでした: {error}",
     "ストアを読み込めません: {error}",
     "{path} を読み取れませんでした: {error}",
+    "Could not save that image",
     "{path} を書き込めませんでした: {error}",
     "新しいライト コピー ({}) をインストールできませんでした。壁紙はまだ再生されていますか?",
     "Steam に接続できませんでした。オンラインになってからもう一度お試しください。",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "デスクトップに表示",
     "表示のみ:",
     "技術的な詳細を表示する",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "ウィジェットリストに表示されます。入力して Enter を押すか、クリックして保存します。",
     "この PC にあるアイテムの公開ワークショップタグ、制作者、更新・削除状態を表示します。ダウンロードは行いません。",
     "Wallpaper Engine ライブラリ（Steam ワークショップと WE プロジェクト）の壁紙を、その場のままライブラリに表示します。",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "ライブラリフォルダーを使用する",
     "軽量コピーを使用する",
     "代わりにオリジナルを使用してください",
+    "Use the built-in icon",
     "Windows のロック画面にも同じ壁紙を使います。",
     "{preset}・{blurb}を使用します",
+    "Using your own image",
     "バージョン {current} はチャネルの最新です。",
     "バージョン {latest} がリリースされました (このビルドは {current} です)。 {notes}",
     "バージョン {latest} がリリースされました。このビルドは {current} です。",
