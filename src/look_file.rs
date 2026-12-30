@@ -10,8 +10,9 @@
 //! light/dark preference.
 //!
 //! The language picks the studio's UI translation (Turkish, German, Spanish, French,
-//! Portuguese, Russian, Chinese, Japanese, Korean, Hindi, Malayalam or Gujarati); English
-//! is the fallback when the file names a language the studio does not have.
+//! Portuguese, Russian, Chinese, Japanese, Korean, Hindi, Malayalam, Gujarati or
+//! Ukrainian); English is the fallback when the file names a language the studio does not
+//! have.
 //!
 //! A RustyFiles from before the file existed (1.3.3 and earlier) writes none: then the
 //! handful of top-level keys in `%APPDATA%\rustyfiles\settings.toml` that make up the look

@@ -1,8 +1,8 @@
 //! UI language, from rustyfiles' look.json `language` value (or `--lang`, or Windows).
 //!
-//! English plus thirteen translations: Turkish, German, Spanish, French, Portuguese
-//! (Brazil), Russian, Simplified and Traditional Chinese, Japanese, Korean, Hindi,
-//! Malayalam and Gujarati. Unknown languages and strings not in the table fall back to
+//! English plus fourteen translations: Turkish, German, Spanish, French, Portuguese
+//! (Brazil), Russian, Ukrainian, Simplified and Traditional Chinese, Japanese, Korean,
+//! Hindi, Malayalam and Gujarati. Unknown languages and strings not in the table fall back to
 //! English. Format strings keep their placeholders.
 
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -33,6 +33,8 @@ mod hi;
 mod ml;
 #[path = "i18n/gu.rs"]
 mod gu;
+#[path = "i18n/uk.rs"]
+mod uk;
 
 /// The English strings, sorted so `t` can binary-search them.
 static KEYS: [&str; 966] = [
@@ -1009,7 +1011,7 @@ pub struct Language {
     text: &'static [&'static str],
 }
 
-static LANGUAGES: [Language; 14] = [
+static LANGUAGES: [Language; 15] = [
     Language { code: "en", text: &KEYS },
     Language { code: "tr", text: &tr::TEXT },
     Language { code: "de", text: &de::TEXT },
@@ -1024,6 +1026,7 @@ static LANGUAGES: [Language; 14] = [
     Language { code: "hi", text: &hi::TEXT },
     Language { code: "ml", text: &ml::TEXT },
     Language { code: "gu", text: &gu::TEXT },
+    Language { code: "uk", text: &uk::TEXT },
 ];
 
 const EN: u8 = 0;
@@ -1076,6 +1079,7 @@ fn language_index(tag: &str) -> Option<usize> {
         "हिन्दी" | "हिंदी" | "hindi" => "hi",
         "മലയാളം" | "malayalam" => "ml",
         "ગુજરાતી" | "gujarati" => "gu",
+        "українська" | "українська мова" | "ukrainian" => "uk",
         "english" => "en",
         "简体中文" | "中文" => "zh-CN",
         "繁體中文" | "繁体中文" => "zh-TW",
@@ -1150,6 +1154,7 @@ pub fn system_language() -> &'static str {
                 0x39 => "hi",
                 0x4c => "ml",
                 0x47 => "gu",
+                0x22 => "uk",
                 _ => "en",
             },
         };
@@ -1252,10 +1257,44 @@ mod tests {
         assert_eq!(language(), "ml");
         set_language("gu");
         assert_eq!(language(), "gu");
+        set_language("uk-UA");
+        assert_eq!(language(), "uk");
+        assert_eq!(t("Apply"), "Застосувати");
+        set_language("Українська");
+        assert_eq!(language(), "uk");
+        set_language("ukrainian");
+        assert_eq!(language(), "uk");
         set_language("eo");
         assert_eq!(language(), "en");
         assert_eq!(t("Make copy"), "Make copy");
         assert!(tf("Paused · {name}", &[("name", "x".to_string())]).contains(&t("Paused · {name}").replace("{name}", "x")));
+    }
+
+
+    #[test]
+    fn ukrainian_placeholders_match_keys() {
+        fn placeholders(s: &str) -> Vec<&str> {
+            let mut out = Vec::new();
+            let mut rest = s;
+            while let Some(start) = rest.find('{') {
+                let after = &rest[start..];
+                if let Some(end) = after.find('}') {
+                    out.push(&after[..=end]);
+                    rest = &after[end + 1..];
+                } else {
+                    break;
+                }
+            }
+            out.sort_unstable();
+            out
+        }
+        for (idx, (en, uk)) in KEYS.iter().zip(uk::TEXT.iter()).enumerate() {
+            assert_eq!(
+                placeholders(en),
+                placeholders(uk),
+                "placeholder mismatch at index {idx}: en={en:?}, uk={uk:?}"
+            );
+        }
     }
 
     #[test]

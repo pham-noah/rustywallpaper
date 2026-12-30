@@ -49,8 +49,8 @@ is [CONTRIBUTING.md](CONTRIBUTING.md); where the two differ, this file is the st
 - **Copy is plain words.** Every string a person reads (labels, toasts, descriptions, docs,
   commit bodies) avoids em-dash asides and slogans. Fixed-width chrome (menus, headers,
   cards) ellipsizes long text and puts the full string in a tooltip. The interface speaks
-  English, Turkish, German, Spanish, French, Brazilian Portuguese, Russian, Simplified and
-  Traditional Chinese, Japanese, Korean, Hindi, Malayalam and Gujarati. Every visible string goes
+  English, Turkish, German, Spanish, French, Brazilian Portuguese, Russian, Ukrainian,
+  Simplified and Traditional Chinese, Japanese, Korean, Hindi, Malayalam and Gujarati. Every visible string goes
   through `src/i18n.rs` (`t`/`tf`); a raw literal falls back to English and is a bug.
 - **Comments say why**, in plain English, with the issue number where there is one, the way
   the code around them does.

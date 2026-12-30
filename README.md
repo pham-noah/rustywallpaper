@@ -32,7 +32,7 @@
   <tr>
     <td align="center" width="25%"><h3>272 MB</h3>private memory for 4K video on three displays<br><sub>frame-rust 2.3.3: 1,877 MB</sub></td>
     <td align="center" width="25%"><h3>31</h3>desktop widgets<br><sub>clocks, world time, equalizer, system stats</sub></td>
-    <td align="center" width="25%"><h3>13</h3>studio languages<br><sub>Turkish, German, Hindi, Malayalam, Gujarati and more</sub></td>
+    <td align="center" width="25%"><h3>14</h3>studio languages<br><sub>Turkish, German, Ukrainian, Hindi, Malayalam, Gujarati and more</sub></td>
     <td align="center" width="25%"><h3>5</h3>wallpaper kinds<br><sub>video, image, GIF, web page, scene</sub></td>
   </tr>
 </table>
