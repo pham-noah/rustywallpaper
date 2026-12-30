@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " (principal)",
     " · Principal",
     " · ativo",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "Animações: Sistema",
     "Animações: {name}",
     "Banner Kanji Vertical de Anime",
+    "App icon",
+    "App icon updated",
     "Aparência",
     "Aplica imediatamente.",
     "Aplicar",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "Verificar agora",
     "Verificando…",
     "Escolher uma playlist",
+    "Choose image…",
     "Cinemático",
     "Círculo",
     "Cidade {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "Não foi possível carregar a Oficina: {error}",
     "Não foi possível carregar a loja: {error}",
     "Não foi possível ler {path}: {error}",
+    "Could not save that image",
     "Não foi possível gravar {path}: {error}",
     "Não foi possível instalar a nova cópia leve ({}). O papel de parede ainda está reproduzindo-a?",
     "Não foi possível falar com o Steam. Tente de novo quando estiver online.",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "Mostrar na área de trabalho",
     "Mostrar apenas:",
     "Mostrar detalhes técnicos",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "Mostrado na lista de widgets. Digite e pressione Enter ou clique fora para salvar.",
     "Mostra as tags públicas do Workshop, o criador e o status de atualização e remoção dos itens que já estão neste PC. Nada é baixado.",
     "Mostra os papéis de parede da sua biblioteca do Wallpaper Engine (Steam Workshop e seus projetos do WE) na biblioteca, sem movê-los.",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "Usar pasta da biblioteca",
     "Usar cópia leve",
     "Usar original",
+    "Use the built-in icon",
     "Use o mesmo papel de parede na tela de bloqueio do Windows.",
     "Usar {preset} · {blurb}",
+    "Using your own image",
     "A versão {current} é a mais recente no canal.",
     "A versão {latest} saiu (esta compilação é {current}). {notes}",
     "A versão {latest} saiu. Esta compilação é {current}.",

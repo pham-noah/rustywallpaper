@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " (birincil)",
     " · Birincil",
     " · etkin",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "Animasyonlar: Sistem",
     "Animasyonlar: {name}",
     "Anime Dikey Kanji Banner",
+    "App icon",
+    "App icon updated",
     "Görünüm",
     "Hemen uygulanır.",
     "Uygula",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "Şimdi denetle",
     "Denetleniyor…",
     "Bir çalma listesi seç",
+    "Choose image…",
     "Sinematik",
     "Daire",
     "Şehir {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "Atölye yüklenemedi: {error}",
     "Mağaza yüklenemedi: {error}",
     "{path} okunamadı: {error}",
+    "Could not save that image",
     "{path} yazılamadı: {error}",
     "Yeni hafif kopya kurulamadı ({}). Duvar kağıdı hâlâ onu oynatıyor mu?",
     "Steam'e ulaşılamadı. Çevrimiçi olduğunda tekrar dene.",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "Masaüstünde göster",
     "Yalnızca göster:",
     "Teknik ayrıntıları göster",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "Bileşen listesinde görünür. Yaz, sonra kaydetmek için Enter'a bas ya da dışarı tıkla.",
     "Bu PC'de zaten bulunan öğeler için herkese açık Atölye etiketlerini, oluşturanı ve güncelleme ya da kaldırılma durumunu gösterir. Hiçbir şey indirilmez.",
     "Wallpaper Engine kitaplığındaki duvar kâğıtlarını (Steam Atölyesi ve WE projeleriniz) oldukları yerde kitaplıkta gösterir.",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "Kitaplık klasörünü kullan",
     "Hafif kopyayı kullan",
     "Bunun yerine orijinali kullan",
+    "Use the built-in icon",
     "Windows kilit ekranında da aynı duvar kağıdını kullan.",
     "{preset} kullan · {blurb}",
+    "Using your own image",
     "Kanalda en son sürüm {current}.",
     "{latest} sürümü çıktı (bu yapı {current}). {notes}",
     "{latest} sürümü çıktı. Bu yapı {current}.",

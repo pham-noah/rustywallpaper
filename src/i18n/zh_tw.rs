@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " （基本的）",
     " · 主螢幕",
     " · 生效中",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "動畫：系統",
     "動畫：{name}",
     "動漫垂直漢字橫幅",
+    "App icon",
+    "App icon updated",
     "外貌",
     "立即適用。",
     "套用",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "立即查看",
     "檢查…",
     "選擇播放列表",
+    "Choose image…",
     "電影過渡",
     "圓圈揭示",
     "城市 {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "無法載入創意工坊：{error}",
     "無法載入商店：{error}",
     "無法讀取{path}：{error}",
+    "Could not save that image",
     "無法寫入{path}：{error}",
     "無法安裝新的輕型副本 ({})。壁紙仍在播放它嗎？",
     "無法連線到 Steam。上線後再試一次。",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "顯示在桌面上",
     "僅顯示：",
     "顯示技術細節",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "顯示在小工具清單中。鍵入，然後按 Enter 或按一下儲存。",
     "顯示這台電腦上既有項目的公開工作坊標籤、創作者以及更新與移除狀態。不會下載任何檔案。",
     "在媒體庫中原位顯示 Wallpaper Engine 媒體庫中的桌布（Steam 工作坊與你的 WE 專案）。",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "使用庫資料夾",
     "使用較輕的複印",
     "改用原廠的",
+    "Use the built-in icon",
     "將同一張桌布用於 Windows 鎖定畫面。",
     "使用{preset}·{blurb}",
+    "Using your own image",
     "{current} 版本是該頻道的最新版本。",
     "版本 {latest} 已發布（此版本為 {current}）。 {notes}",
     "{latest}版本已出。這個版本是{current}。",

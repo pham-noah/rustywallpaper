@@ -37,7 +37,7 @@ mod gu;
 mod uk;
 
 /// The English strings, sorted so `t` can binary-search them.
-static KEYS: [&str; 966] = [
+static KEYS: [&str; 973] = [
     " (primary)",
     " · Primary",
     " · live",
@@ -90,6 +90,8 @@ static KEYS: [&str; 966] = [
     "Animations: System",
     "Animations: {name}",
     "Anime Vertical Kanji Banner",
+    "App icon",
+    "App icon updated",
     "Appearance",
     "Applies immediately.",
     "Apply",
@@ -152,6 +154,7 @@ static KEYS: [&str; 966] = [
     "Check now",
     "Checking…",
     "Choose a playlist",
+    "Choose image…",
     "Cinematic",
     "Circle",
     "City {n}",
@@ -184,6 +187,7 @@ static KEYS: [&str; 966] = [
     "Could not load the Workshop: {error}",
     "Could not load the store: {error}",
     "Could not read {path}: {error}",
+    "Could not save that image",
     "Could not write {path}: {error}",
     "Couldn't install the new light copy ({}). Is the wallpaper still playing it?",
     "Couldn't reach Steam. Try again when you're online.",
@@ -727,6 +731,7 @@ static KEYS: [&str; 966] = [
     "Show on desktop",
     "Show only:",
     "Show technical details",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "Shown in the widget list. Type, then press Enter or click away to save.",
     "Shows public Workshop tags, creator, update and removal status for items already on this PC. Nothing is downloaded.",
     "Shows the wallpapers from your Wallpaper Engine library (Steam Workshop and your WE projects) in the library, in place.",
@@ -859,8 +864,10 @@ static KEYS: [&str; 966] = [
     "Use library folder",
     "Use lighter copy",
     "Use original instead",
+    "Use the built-in icon",
     "Use the same wallpaper for the Windows lock screen.",
     "Use {preset} · {blurb}",
+    "Using your own image",
     "Version {current} is the latest on the channel.",
     "Version {latest} is out (this build is {current}). {notes}",
     "Version {latest} is out. This build is {current}.",
@@ -1306,6 +1313,24 @@ mod tests {
         assert!(!KEYS.contains(&"e.g. Ctrl+Alt+W"));
         assert!(include_str!("studio.rs").contains(r#"t("e.g. Ctrl+Shift+W")"#));
     }
+
+    #[test]
+    fn korean_app_icon_strings_are_translated() {
+        for (key, expected) in [
+            ("Could not save that image", "이미지를 저장할 수 없습니다."),
+            ("App icon updated", "앱 아이콘을 변경했습니다."),
+            ("Choose image…", "이미지 선택…"),
+            ("Use the built-in icon", "기본 제공 아이콘 사용"),
+            ("Using your own image", "사용자 지정 이미지 사용 중"),
+            ("App icon", "앱 아이콘"),
+            ("Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.", "작업 표시줄, 알림 영역 및 이 창에 표시됩니다. 디자인과 색상을 선택하거나 원하는 이미지를 사용하세요."),
+        ] {
+            let position = KEYS.binary_search(&key).expect("missing app icon key");
+            assert_eq!(ko::TEXT[position], expected);
+        }
+    }
+
+
 
     #[test]
     fn korean_placeholders_match_keys() {

@@ -1,6 +1,6 @@
 // UI strings in the same sorted order as KEYS in ../i18n.rs.
 
-pub static TEXT: [&str; 966] = [
+pub static TEXT: [&str; 973] = [
     " (principal)",
     " · Principal",
     " · actif",
@@ -53,6 +53,8 @@ pub static TEXT: [&str; 966] = [
     "Animations : Système",
     "Animations : {name}",
     "Bannière Kanji verticale d'anime",
+    "App icon",
+    "App icon updated",
     "Apparence",
     "S'applique immédiatement.",
     "Appliquer",
@@ -115,6 +117,7 @@ pub static TEXT: [&str; 966] = [
     "Vérifier maintenant",
     "Vérification…",
     "Choisir une liste de lecture",
+    "Choose image…",
     "Cinématique",
     "Cercle",
     "Ville {n}",
@@ -147,6 +150,7 @@ pub static TEXT: [&str; 966] = [
     "Impossible de charger l'atelier : {error}",
     "Impossible de charger le magasin : {error}",
     "Impossible de lire {path} : {error}",
+    "Could not save that image",
     "Impossible d'écrire {path} : {error}",
     "Impossible d'installer la nouvelle copie allégée ({}). Le fond la joue-t-il encore ?",
     "Impossible de joindre Steam. Réessaie quand tu es en ligne.",
@@ -690,6 +694,7 @@ pub static TEXT: [&str; 966] = [
     "Afficher sur le bureau",
     "Afficher seulement :",
     "Afficher les détails techniques",
+    "Shown in the taskbar, the tray and this window. Pick a design and colour, or use your own image.",
     "Affiché dans la liste des widgets. Saisissez, puis Entrée ou cliquez ailleurs pour enregistrer.",
     "Affiche les tags publics du Workshop, le créateur et l’état de mise à jour ou de retrait des éléments déjà présents sur ce PC. Rien n’est téléchargé.",
     "Affiche les fonds d'écran de votre bibliothèque Wallpaper Engine (Steam Workshop et vos projets WE) dans la bibliothèque, sans les déplacer.",
@@ -822,8 +827,10 @@ pub static TEXT: [&str; 966] = [
     "Utiliser le dossier de la bibliothèque",
     "Utiliser la copie allégée",
     "Utiliser l'original",
+    "Use the built-in icon",
     "Utiliser le même fond d'écran pour l'écran de verrouillage de Windows.",
     "Utiliser {preset} · {blurb}",
+    "Using your own image",
     "La version {current} est la dernière du canal.",
     "La version {latest} est disponible (cette version est {current}). {notes}",
     "La version {latest} est disponible. Cette version est {current}.",
